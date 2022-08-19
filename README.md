@@ -11,9 +11,10 @@ These instructions will get you a copy of the project up and running on your loc
 
 1. NodeJS 18.7.x
 2. NPM
-3. Bot's token (see: https://discord.com/developers)
-4. SoundCloud Account (optionnal)
-5. Genius Account (optionnal)
+3. FFMPEG
+4. Bot's token (see: https://discord.com/developers)
+5. SoundCloud Account (optionnal)
+6. Genius Account (optionnal)
 
 ### Installation
 Clone github repo
