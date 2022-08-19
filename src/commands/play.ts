@@ -1,0 +1,149 @@
+//
+// play command
+//
+
+import { CommandInteraction, GuildMember, StageChannel, TextChannel, VoiceChannel, ChannelType, PermissionFlagsBits } from "discord.js";
+import { SlashCommandBuilder, SlashCommandStringOption } from "@discordjs/builders";
+import { joinVoiceChannel, entersState, VoiceConnectionStatus, AudioPlayerStatus } from '@discordjs/voice';
+import config, { newEmbed, msToTime, deletedMessages } from "../index.js";
+import { Queue, queues, sendPlayingMessage, Track } from "../modules/music.js";
+import { commands } from "../modules/commands.js";
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
+const scdl = require("soundcloud-downloader").default;
+
+export const category = "Musique";
+export const hide = false;
+export const perm = "";
+export const data = new SlashCommandBuilder()
+    .setName("play")
+    .setDescription("Écouter de la musique depuis YouTube ou SoundCloud.")
+    .addStringOption((builder: SlashCommandStringOption) => {
+        return builder.setName("chanson")
+            .setDescription("L'URL ou le nom de la chanson à jouer.")
+            .setRequired(true);
+    });
+
+export async function execute(interaction: CommandInteraction): Promise<any> {
+    if (!interaction.isChatInputCommand()) return;
+
+    try {
+        if (!interaction.channel || interaction.channel.type === ChannelType.DM || !interaction.guild || !interaction.member) {
+            return interaction.reply({
+                embeds: [newEmbed("error", interaction.user, "Vous n'avez pas l'autorisation d'exécuter cette commande ici !")],
+                ephemeral: false
+            });
+        }
+
+        if (interaction.channel instanceof TextChannel && !interaction.channel?.permissionsFor(interaction.guild.members.me!).has([PermissionFlagsBits.ManageMessages, PermissionFlagsBits.AddReactions]))
+            return interaction.reply({ embeds: [newEmbed("error", interaction.user, "Permissions insuffisantes !", "Il me manque l'autorisation d'ajouter des réactions dans ce salon.")] });
+
+        const query = interaction.options.getString("chanson")!;
+
+        const YouTubePlaylistRegex = /^.*(youtu.be\/|list=)([^#]*).*/gi;
+        const SpotifyPlaylistRegex = /^.*(https:\/\/open\.spotify\.com\/playlist)([^#]*).*/gi;
+
+        if (YouTubePlaylistRegex.test(query)) {
+            return commands.get("playlist")?.execute(interaction);
+        } else if (scdl.isPlaylistURL(query)) {
+            return commands.get("playlist")?.execute(interaction);
+        } else if (SpotifyPlaylistRegex.test(query)) {
+            return commands.get("playlist")?.execute(interaction);
+        }
+
+        if (!(interaction.member as GuildMember).voice.channel)
+            return await interaction.reply({ embeds: [newEmbed("error", interaction.user, "Vous devez d'abord rejoindre un salon vocal !")] });
+
+        let queue = queues.get(interaction.guildId!);
+        if (!queue && interaction.guild.members.me) {
+            const channel: VoiceChannel | StageChannel = (interaction.member as GuildMember).voice.channel!;
+            if (!channel.permissionsFor(interaction.guild.members.me).has(PermissionFlagsBits.Connect && PermissionFlagsBits.Speak))
+                return await interaction.editReply({ embeds: [newEmbed("error", interaction.user, "Les permissions de ce salon vocal sont insuffisantes !")] });
+            if (channel.type !== ChannelType.GuildVoice && channel.type !== ChannelType.GuildStageVoice) return;
+            queue = new Queue(joinVoiceChannel({
+                channelId: channel.id,
+                guildId: channel.guildId,
+                adapterCreator: channel.guild.voiceAdapterCreator,
+            }));
+            queue.voiceChannel = channel;
+            queue.textChannel = interaction.channel as TextChannel;
+            queue.voiceConnection.on("error", console.warn);
+            queues.set(interaction.guildId!, queue);
+
+            await entersState(queue.voiceConnection, VoiceConnectionStatus.Ready, 20e3);
+
+            if (queue.voiceChannel.type == ChannelType.GuildStageVoice)
+                await interaction.guild.members.me.voice.setSuppressed(false);
+        }
+
+        if (!queue || !interaction.guild.members.me?.voice.channelId)
+            return await interaction.reply({ embeds: [newEmbed("error", interaction.user, "Impossible de créer la file d'attente !")] });
+
+        await interaction.reply({
+            embeds: [newEmbed("custom", interaction.user, "Recherche en cours pour `" + query + "` 🔎")],
+        }).catch(console.error);
+
+        try {
+            // Attempt to create a Track from the user's video URL
+            const track = await Track.from(query, undefined, interaction.member as GuildMember, {
+                async onStart() {
+                    if (queue && config.sendPlayingMessage && queue?.audioPlayer.state.status !== AudioPlayerStatus.Idle && !queue.playingMessage) {
+                        await sendPlayingMessage(queue, queue.audioPlayer.state.resource.metadata as Track, interaction.user);
+                    }
+                },
+                async onFinish() {
+                    if (queue && queue.textChannel && queue.playingMessage) {
+                        // boolean to check if the message was deleted using fecth with API errors ignored
+                        const isDeleted = await queue.textChannel.messages.fetch(queue.playingMessage.id).catch(() => null) === null;
+
+                        if (!isDeleted) {
+                            queue.playingMessage.reactions.removeAll().catch(console.error);
+                            let messageId = queue.playingMessage.id;
+                            queue.playingMessage = undefined;
+                            setTimeout(async () => {
+                                await queue?.textChannel?.messages.cache.get(messageId)?.delete().catch(console.error);
+                                deletedMessages.push(messageId);
+                            }, 2500);
+                        }
+                    }
+                },
+                async onError(error) {
+                    console.warn(error);
+
+                    return interaction.followUp({ embeds: [newEmbed("error", interaction.user, "Une erreur est survenue lors de la lecture !", error.message)] }).catch(console.warn);
+                },
+            });
+
+            // avoid cases when there are nothing on the search results.
+            if (!track)
+                return interaction.editReply({ embeds: [newEmbed("error", interaction.user, "Aucun résultat pour: `" + query + "` !")] });
+
+            // Get the total length of the queue
+            let totalLength = 0;
+            queue.tracks.forEach((track: Track) => {
+                if (track.duration == 0) totalLength = -1;
+                if (track.duration !== -1) totalLength += track.duration;
+            });
+
+            // Reply a success message to the user and enqueue the track
+            let embed = newEmbed("custom", interaction.user, "Ajouté à la file d'attente ⏱", `[${track.title}](${track.url})`, track.thumbnail, "Random")
+                .addFields({ name: "Durée:", value: "`" + (track.duration === 0 ? "◉ En direct" : msToTime(track.duration)) + "`", inline: true });
+            if (queue.audioPlayer.state.status !== AudioPlayerStatus.Idle && queue.audioPlayer.state.resource) {
+                let playingSongLength = (queue.audioPlayer.state.resource.metadata as Track).duration - queue.audioPlayer.state.resource.playbackDuration;
+                embed = embed.addFields(
+                    { name: "Temps avant lecture:", value: "`" + ((totalLength == -1 || playingSongLength <= 0) ? "Indéfini / ◉ En direct" : msToTime(totalLength + playingSongLength)) + "`", inline: true },
+                    { name: "Position:", value: "`" + (queue.audioPlayer.state.resource ? queue.tracks.length + 1 : 0) + "`", inline: true }
+                );
+            }
+            await interaction.editReply({
+                embeds: [embed],
+            });
+
+            return queue.enqueue(track);
+        } catch (error: any) {
+            console.warn(error);
+
+            return interaction.followUp({ embeds: [newEmbed("error", interaction.user, "Une erreur est survenue lors de l'exécution !", error.message)] });
+        }
+    } catch (error) { console.error(error); }
+}

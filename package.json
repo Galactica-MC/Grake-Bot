@@ -1,0 +1,50 @@
+{
+  "name": "galactichante-bot",
+  "version": "0.2.0-dev",
+  "engines": {
+    "node": ">=18.7.x"
+  },
+  "type": "module",
+  "exports": [
+    "./dist/index.js"
+  ],
+  "scripts": {
+    "deploy": "npm run build && node dist/deploy",
+    "deploy-local": "npm run build && node dist/deploy-local",
+    "start": "npm run build && node dist/index",
+    "start:pm2": "npm run start && npm run pm2:start",
+    "pm2:start": "pm2 start process.json",
+    "pm2:stop": "pm2 stop process.json",
+    "pm2:delete": "pm2 delete process.json",
+    "build": "tsc --project tsconfig.json"
+  },
+  "dependencies": {
+    "@discordjs/opus": "^0.8.0",
+    "@discordjs/rest": "^1.0.1",
+    "@discordjs/voice": "^0.11.0",
+    "array-move": "^4.0.0",
+    "discord-api-types": "^0.37.3",
+    "discord.js": "^14.2.0",
+    "genius-lyrics": "^4.4.0",
+    "leo-profanity": "^1.5.1",
+    "node-spotify-api": "^1.1.1",
+    "play-dl": "^1.9.5",
+    "pm2": "^5.2.0",
+    "soundcloud-downloader": "^1.0.0",
+    "spotify-uri": "^3.0.2",
+    "spotify-url-info": "^3.1.4",
+    "string-progressbar": "^1.0.4",
+    "twitter-api-v2": "^1.12.3",
+    "ytdl-core": "4.10.0",
+    "ytpl": "^2.3.0",
+    "ytsr": "^3.8.0"
+  },
+  "devDependencies": {
+    "@types/node": "^18.7.6",
+    "@typescript-eslint/eslint-plugin": "^5.33.1",
+    "@typescript-eslint/parser": "^5.33.1",
+    "eslint": "^8.22.0",
+    "tsconfig-paths": "^4.1.0",
+    "typescript": "^4.7.4"
+  }
+}
