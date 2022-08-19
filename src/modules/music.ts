@@ -502,8 +502,7 @@ export class Track implements TrackData {
             } else if (query.startsWith('https://music.youtube.com/')) {
                 info.type = 'YouTube';
                 info.url = query;
-            }
-            else if (scdl.isValidUrl(query)) {
+            } else if (scdl.isValidUrl(query)) {
                 info.type = 'SoundCloud';
                 info.url = query;
             } else if (query.startsWith('https://open.spotify.com/') || query.startsWith('https://spotify.com')) {

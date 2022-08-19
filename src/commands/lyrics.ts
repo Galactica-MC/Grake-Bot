@@ -41,16 +41,18 @@ export async function execute(interaction: CommandInteraction): Promise<any> {
             const title = (queue.audioPlayer.state.resource.metadata as Track).title;
             const lyrics = await getLyrics(title);
 
-            if (lyrics) return interaction.reply({ embeds: [newEmbed("custom", interaction.user, "Paroles - ``" + title + "`` 💬", lyrics.substr(0, 2045))] });
+            if (lyrics)
+                return interaction.reply({ embeds: [newEmbed("custom", interaction.user, "Paroles - ``" + title + "`` 💬", lyrics.substr(0, 2045))] });
 
-            await interaction.reply({ embeds: [newEmbed("failure", interaction.user, "Aucun résultat pour la chanson en cours !", "Essayez de faire une recherche manuelle: ``/lyrics <chanson>``")] });
+            interaction.reply({ embeds: [newEmbed("failure", interaction.user, "Aucun résultat pour la chanson en cours !", "Essayez de faire une recherche manuelle: ``/lyrics <chanson>``")] });
         } else {
             const title = interaction.options.getString('chanson')!;
             const lyrics = await getLyrics(title);
 
-            if (lyrics) return interaction.reply({ embeds: [newEmbed("custom", interaction.user, "Paroles - ``" + title + "`` 💬", lyrics.substr(0, 2045))] });
+            if (lyrics)
+                return interaction.reply({ embeds: [newEmbed("custom", interaction.user, "Paroles - ``" + title + "`` 💬", lyrics.substr(0, 2045))] });
 
-            await interaction.reply({ embeds: [newEmbed("error", interaction.user, "Aucun résultat pour: ``" + title + "`` !")] });
+            interaction.reply({ embeds: [newEmbed("error", interaction.user, "Aucun résultat pour: ``" + title + "`` !")] });
         }
     } catch (error) { console.error(error); }
 }
