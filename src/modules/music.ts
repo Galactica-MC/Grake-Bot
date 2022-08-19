@@ -499,7 +499,11 @@ export class Track implements TrackData {
             if (query.startsWith('https://www.youtube.com/') || query.startsWith('https://youtu.be/') || query.startsWith('https://m.youtube.com/')) {
                 info.type = 'YouTube';
                 info.url = query;
-            } else if (scdl.isValidUrl(query)) {
+            } else if (query.startsWith('https://music.youtube.com/')) {
+                info.type = 'YouTube';
+                info.url = query;
+            }
+            else if (scdl.isValidUrl(query)) {
                 info.type = 'SoundCloud';
                 info.url = query;
             } else if (query.startsWith('https://open.spotify.com/') || query.startsWith('https://spotify.com')) {
@@ -651,7 +655,7 @@ export class Playlist implements PlaylistData {
             return url.protocol === "http:" || url.protocol === "https:";
         }
 
-        const YouTubePlaylistRegex = /^.*(youtu.be\/|list=)([^#]*).*/gi;
+        const YouTubePlaylistRegex = /(?:https?:\/\/)?(?:www\.)?(?:m\.)?(?:music\.)?youtu(?:be)?\.(?:com|be)\/playlist\?(?:list=)([a-zA-Z0-9_-]{34})/;
         const SpotifyPlaylistRegex = /^.*(https:\/\/open\.spotify\.com\/playlist)([^#]*).*/gi;
 
         if (type === undefined) {

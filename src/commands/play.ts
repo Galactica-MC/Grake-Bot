@@ -40,7 +40,8 @@ export async function execute(interaction: CommandInteraction): Promise<any> {
 
         const query = interaction.options.getString("chanson")!;
 
-        const YouTubePlaylistRegex = /^(https?\:\/\/)?(www\.youtube\.com|youtu\.?be)\/playlist(.*)$/;
+        // VIDEO REGEX /(?:https?:\/\/)?(?:www\.)?(?:m\.)?(?:music\.)?youtu(?:be)?\.(?:com|be)\/watch\?(?:v=)([a-zA-Z0-9_-]{11})/;
+        const YouTubePlaylistRegex = /(?:https?:\/\/)?(?:www\.)?(?:m\.)?(?:music\.)?youtu(?:be)?\.(?:com|be)\/playlist\?(?:list=)([a-zA-Z0-9_-]{34})/;
         const SpotifyPlaylistRegex = /^.*(https:\/\/open\.spotify\.com\/playlist)([^#]*).*/gi;
 
         if (YouTubePlaylistRegex.test(query)) {
