@@ -496,7 +496,7 @@ export class Track implements TrackData {
         }
 
         if (type === undefined) {
-            if (query.startsWith('https://www.youtube.com/') || query.startsWith('https://youtu.be') || query.startsWith('https://m.youtube.com')) {
+            if (query.startsWith('https://www.youtube.com/') || query.startsWith('https://youtu.be/') || query.startsWith('https://m.youtube.com/')) {
                 info.type = 'YouTube';
                 info.url = query;
             } else if (scdl.isValidUrl(query)) {
