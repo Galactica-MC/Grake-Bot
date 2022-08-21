@@ -343,7 +343,7 @@ export class Queue {
      */
     public async processQueue(): Promise<any> {
         // If the queue is locked (already being processed), is empty, or the audio player is already playing something, return
-        if (this.queueLock || this.audioPlayer.state.status !== AudioPlayerStatus.Idle || (this.tracks.length === 0 && !this.loopSong)) {
+        if (this.queueLock || this.audioPlayer.state.status !== AudioPlayerStatus.Idle || (this.tracks.length === 0 && !this.loopSong && !this.loop)) {
             return;
         }
         // Lock the queue to guarantee safe access
@@ -354,16 +354,17 @@ export class Queue {
 
         if (!this.lastTrack) this.lastTrack = nextTrack;
 
-        // TODO: REMOVE THIS DEBUG STUFF
-        if (this.loopSong) {
-            console.log('Looping song');
+        if (this.loopSong || (this.loop && this.tracks.length === 0)) {
+            nextTrack = this.lastTrack;
         } else {
-            console.log('Not looping song');
+            this.tracks.shift();
+        } 
+
+        // If we are looping the queue, add the last track back to the end of the queue
+        if (this.loop && this.lastTrack && this.tracks.length !== 0) {
+            this.tracks.push(this.lastTrack);
         }
 
-        if (!this.loopSong) this.tracks.shift();
-        else nextTrack = this.lastTrack;
-        if (this.loop && this.lastTrack) this.enqueue(this.lastTrack);
         try {
             // Attempt to convert the Track into an AudioResource (i.e. start streaming the video)
             const resource = await nextTrack!.createAudioResource();
@@ -372,7 +373,7 @@ export class Queue {
             this.queueLock = false;
         } catch (error) {
             // If an error occurred, try the next item of the queue instead
-            nextTrack!.onError(error);
+            nextTrack?.onError(error);
             this.queueLock = false;
             return this.processQueue();
         }
