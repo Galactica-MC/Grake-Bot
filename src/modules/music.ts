@@ -228,6 +228,7 @@ export class Queue {
     public lastTrack?: Track;
     public loop: boolean;
     public loopSong: boolean;
+    public votes: Array<Snowflake>;
     public playingMessage?: Message;
     public playingMessageCollector?: ReactionCollector;
     public voiceChannel?: VoiceChannel | StageChannel;
@@ -243,6 +244,7 @@ export class Queue {
         this.tracks = Array<Track>();
         this.loop = false;
         this.loopSong = false;
+        this.votes = Array<Snowflake>();
         this.volume = 100;
         this.voiceConnection.on("stateChange", async (_: any, newState: VoiceConnectionState) => {
             if (newState.status === VoiceConnectionStatus.Disconnected) {
