@@ -39,33 +39,35 @@ export async function execute(interaction: CommandInteraction): Promise<any> {
             return interaction.reply({ embeds: [newEmbed("error", interaction.user, "Il n'y a rien à skip.")] });
 
         await interaction.deferReply();
-        if (!interaction.options.getInteger("nombre")) {
-            // turn off loopSong
-            queue.loopSong = false;
-            if (queue.playingMessage?.reactions.cache.has("🔁")) await queue.playingMessage?.reactions.cache.get("🔁")?.remove();
 
-            queue.audioPlayer.stop();
+        const number = interaction.options.getInteger("nombre");
 
-            return interaction.editReply({ embeds: [newEmbed("success", interaction.user, "La chanson a été skip ⏩")] });
-        } else {
-            const number = interaction.options.getInteger("nombre")!;
-            if (number >= 1) {
-                if (queue.loop) {
-                    for (let i = 0; i < number - 1; i++) {
-                        queue.tracks.push(queue.tracks.shift()!);
-                    }
-                } else {
-                    queue.tracks = queue.tracks.slice(number - 1);
+        if (!number || number === 1) {
+            if (queue.votes.includes(interaction.user.id))
+                return interaction.followUp({ embeds: [newEmbed("error", interaction.user, "Vous avez déjà voté pour skipper cette chanson !")] });
+
+            const votesLeft = queue.voteskip(interaction.user.id);
+
+            if (votesLeft === null)
+                return interaction.editReply({ embeds: [newEmbed("success", interaction.user, "La chanson a été skip ⏭")] });
+
+            // envoie un message contenant le nombre de votes restants
+            return interaction.editReply({ embeds: [newEmbed("success", interaction.user, "Vous avez voté pour skipper la chanson ⏭\nEncore " + (votesLeft > 1 ? votesLeft + " votes sont requis." : "un vote est requis."))] });  
+        } else if (number > 1) {
+            // si le joueur n'est pas seul dans le salon vocal
+            if ((interaction.member as GuildMember).voice.channel?.members.size! > 2) 
+                return interaction.followUp({ embeds: [newEmbed("error", interaction.user, "Vous ne pouvez pas skipper plusieurs chansons en même temps si vous n'êtes pas seul dans le salon vocal !")] });
+
+            if (queue.loop) {
+                for (let i = 0; i < number - 1; i++) {
+                    queue.tracks.push(queue.tracks.shift()!);
                 }
-
-                // turn off loopSong
-                queue.loopSong = false;
-
-                queue.audioPlayer.stop();
-
-                return interaction.editReply({ embeds: [newEmbed("success", interaction.user, "La chanson a été skip jusqu'à la chanson #" + number + " **⏭**")] });
+            } else {
+                queue.tracks = queue.tracks.slice(number - 1);
             }
+
+            queue.skip();
         }
-        await interaction.editReply({ embeds: [newEmbed("error", interaction.user, 'Mauvaise utilisation !', 'Veuillez respecter le format: ``/volume nombre]``')] });
+        await interaction.editReply({ embeds: [newEmbed("error", interaction.user, 'Mauvaise utilisation !', 'Veuillez respecter le format: ``/skip [nombre]``')] });
     } catch (error) { console.error(error); }
 }

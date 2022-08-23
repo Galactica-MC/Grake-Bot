@@ -39,33 +39,25 @@ export async function execute(interaction: CommandInteraction): Promise<any> {
             return interaction.reply({ embeds: [newEmbed("error", interaction.user, "Il n'y a rien à skip.")] });
 
         await interaction.deferReply();
-        if (!interaction.options.getInteger("nombre")) {
-            // turn off loopSong
-            queue.loopSong = false;
-            if (queue.playingMessage?.reactions.cache.has("🔁")) await queue.playingMessage?.reactions.cache.get("🔁")?.remove();
 
-            queue.audioPlayer.stop();
+        const number = interaction.options.getInteger("nombre");
 
-            return interaction.editReply({ embeds: [newEmbed("success", interaction.user, "La chanson a été skip ⏩")] });
-        } else {
-            const number = interaction.options.getInteger("nombre")!;
-            if (number >= 1) {
-                if (queue.loop) {
-                    for (let i = 0; i < number - 1; i++) {
-                        queue.tracks.push(queue.tracks.shift()!);
-                    }
-                } else {
-                    queue.tracks = queue.tracks.slice(number - 1);
+        if (!number || number === 1) {            
+            queue.skip();
+
+            return interaction.editReply({ embeds: [newEmbed("success", interaction.user, "La chanson a été skip ⏭")] });
+
+        } else if (number > 1) {
+            if (queue.loop) {
+                for (let i = 0; i < number - 1; i++) {
+                    queue.tracks.push(queue.tracks.shift()!);
                 }
-
-                // turn off loopSong
-                queue.loopSong = false;
-
-                queue.audioPlayer.stop();
-
-                return interaction.editReply({ embeds: [newEmbed("success", interaction.user, "La chanson a été skip jusqu'à la chanson #" + number + " **⏭**")] });
+            } else {
+                queue.tracks = queue.tracks.slice(number - 1);
             }
+
+            queue.skip();
         }
-        await interaction.editReply({ embeds: [newEmbed("error", interaction.user, 'Mauvaise utilisation !', 'Veuillez respecter le format: ``/volume nombre]``')] });
+        await interaction.editReply({ embeds: [newEmbed("error", interaction.user, 'Mauvaise utilisation !', 'Veuillez respecter le format: ``/forceskip [nombre]``')] });
     } catch (error) { console.error(error); }
 }

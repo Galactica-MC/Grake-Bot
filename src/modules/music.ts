@@ -331,6 +331,44 @@ export class Queue {
     }
 
     /**
+     * Skip the current track.
+     */
+    public skip() {
+        // turn off loopSong
+        this.loopSong = false;
+        if (this.playingMessage?.reactions.cache.has("🔁")) 
+            this.playingMessage?.reactions.cache.get("🔁")?.remove();
+
+        this.audioPlayer.stop();
+    }
+
+    public votesNeeded() {
+        return Math.ceil((this.voiceChannel?.members.size || 0) / 2);
+    }
+
+    /**
+     * If there is enough votes, skip the current track or add a vote using the id provided.
+     * 
+     * @returns {number} - number of votes left (null if song as been skipped)
+     */
+    public voteskip(userId: Snowflake): number | null {
+        const votesNeeded = this.votesNeeded();
+
+        // if votes are enough, skip and clear votes count
+        if (this.votes.length >= votesNeeded) {
+            this.skip();
+
+            this.votes = [];
+            return null;
+        }
+
+        // add user id to votes array
+        this.votes.push(userId);
+
+        return votesNeeded - this.votes.length;
+    }
+
+    /**
      * Stops audio playback and empties the queue
      */
     public stop() {
