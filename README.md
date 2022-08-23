@@ -38,9 +38,6 @@ Copy or Rename `config.json.example` to `config.json` and fill out the values:
 {
   "token": "",
 
-  "intents": ["Guilds", "GuildMembers", "GuildBans", "GuildEmojisAndStickers", "GuildVoiceStates", "GuildMessages", "GuildIntegrations", "GuildMessageReactions", "DirectMessages"],
-  "partials": ["CHANNEL", "MESSAGE", "REACTION"],
-
   "clientId": "",
   "guildId": "",
 
@@ -63,7 +60,7 @@ Copy or Rename `config.json.example` to `config.json` and fill out the values:
   "commandsAllowedChannels": [],
 
   "roles": {
-    "equipe": "",
+    "equipe": ""
   }
 }
 ```
