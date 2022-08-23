@@ -2,7 +2,7 @@
 // Main file
 //
 
-import Discord, { Collection, ColorResolvable, EmbedBuilder, GuildMember, Snowflake, User } from 'discord.js';
+import Discord, { Collection, ColorResolvable, EmbedBuilder, GuildMember, IntentsBitField, Partials, Snowflake, User } from 'discord.js';
 import fs from "fs";
 import { createRequire } from 'node:module';
 
@@ -20,8 +20,8 @@ export default config;
 
 // Create client
 const client = new Discord.Client({
-    intents: config.intents,
-    partials: config.partials
+    intents: [IntentsBitField.Flags.Guilds, IntentsBitField.Flags.GuildMembers, IntentsBitField.Flags.GuildBans, IntentsBitField.Flags.GuildEmojisAndStickers, IntentsBitField.Flags.GuildVoiceStates, IntentsBitField.Flags.GuildMessages, IntentsBitField.Flags.GuildIntegrations, IntentsBitField.Flags.GuildMessageReactions, IntentsBitField.Flags.DirectMessages, IntentsBitField.Flags.GuildPresences],
+    partials: [Partials.Channel, Partials.Message, Partials.Reaction]
 });
 
 // Load modules

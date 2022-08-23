@@ -1,9 +1,6 @@
 {
   "token": "",
 
-  "intents": ["Guilds", "GuildMembers", "GuildBans", "GuildEmojisAndStickers", "GuildVoiceStates", "GuildMessages", "GuildIntegrations", "GuildMessageReactions", "DirectMessages"],
-  "partials": ["CHANNEL", "MESSAGE", "REACTION"],
-
   "clientId": "",
   "guildId": "",
 
