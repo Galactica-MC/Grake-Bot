@@ -46,7 +46,7 @@ export async function execute(interaction: CommandInteraction): Promise<any> {
             if (queue.votes.includes(interaction.user.id))
                 return interaction.followUp({ embeds: [newEmbed("error", interaction.user, "Vous avez déjà voté pour skipper cette chanson !")] });
 
-            const votesLeft = queue.voteskip(interaction.user.id);
+            const votesLeft = queue.voteSkip(interaction.user.id);
 
             if (votesLeft === null)
                 return interaction.editReply({ embeds: [newEmbed("success", interaction.user, "La chanson a été skip ⏭")] });
@@ -58,16 +58,14 @@ export async function execute(interaction: CommandInteraction): Promise<any> {
             if ((interaction.member as GuildMember).voice.channel?.members.size! > 2) 
                 return interaction.followUp({ embeds: [newEmbed("error", interaction.user, "Vous ne pouvez pas skipper plusieurs chansons en même temps si vous n'êtes pas seul dans le salon vocal !")] });
 
-            if (queue.loop) {
-                for (let i = 0; i < number - 1; i++) {
-                    queue.tracks.push(queue.tracks.shift()!);
-                }
-            } else {
-                queue.tracks = queue.tracks.slice(number - 1);
-            }
+            const skiped: boolean = queue.skipTo(number);
 
-            queue.skip();
+            if (!skiped)
+                return interaction.followUp({ embeds: [newEmbed("error", interaction.user, "Vous ne pouvez pas skipper plus de chansons que ce qui est en attente !")] });
+
+            return interaction.followUp({ embeds: [newEmbed("success", interaction.user, "Les chansons ont été skip ⏭")] });
         }
+
         await interaction.editReply({ embeds: [newEmbed("error", interaction.user, 'Mauvaise utilisation !', 'Veuillez respecter le format: ``/skip [nombre]``')] });
     } catch (error) { console.error(error); }
 }

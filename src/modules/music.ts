@@ -51,7 +51,8 @@ function createReactionCollector(queue: Queue, track: Track, textChannel: TextCh
             case "⏭": {
                 if (!canModifyQueue(member)) return;
                 queue.audioPlayer.stop();
-                if (queue.voiceChannel.members.size >= 3) textChannel.send({ embeds: [newEmbed("info", user, member.displayName + " a skip la chanson ⏩")] });
+                if (queue.voiceChannel.members.size >= 3)
+                    textChannel.send({ embeds: [newEmbed("info", user, member.displayName + " a skip la chanson ⏩")] });
                 break;
             }
 
@@ -60,11 +61,14 @@ function createReactionCollector(queue: Queue, track: Track, textChannel: TextCh
                 if (queue.audioPlayer.state.status === AudioPlayerStatus.Playing) {
                     queue.audioPlayer.pause();
                     queue.playingMessage.react("⏸");
-                    if (queue.voiceChannel.members.size >= 3) textChannel.send({ embeds: [newEmbed("info", user, member.displayName + " a mis en pause la lecture ⏸")] });
+                    if (queue.voiceChannel.members.size >= 3)
+                        textChannel.send({ embeds: [newEmbed("info", user, member.displayName + " a mis en pause la lecture ⏸")] });
                 } else {
                     queue.audioPlayer.unpause();
-                    if (queue.playingMessage.reactions.cache.has("⏸")) queue.playingMessage.reactions.cache.get("⏸")!.remove();
-                    if (queue.voiceChannel.members.size >= 3) textChannel.send({ embeds: [newEmbed("info", user, member.displayName + " a repris la lecture ▶")] });
+                    if (queue.playingMessage.reactions.cache.has("⏸"))
+                        queue.playingMessage.reactions.cache.get("⏸")!.remove();
+                    if (queue.voiceChannel.members.size >= 3)
+                        textChannel.send({ embeds: [newEmbed("info", user, member.displayName + " a repris la lecture ▶")] });
                 }
                 break;
             }
@@ -74,11 +78,14 @@ function createReactionCollector(queue: Queue, track: Track, textChannel: TextCh
                 if (queue.audioPlayer.state.status === AudioPlayerStatus.Playing) {
                     queue.audioPlayer.pause();
                     queue.playingMessage.react("⏸");
-                    if (queue.voiceChannel.members.size >= 3) textChannel.send({ embeds: [newEmbed("info", user, member.displayName + " a mis en pause la lecture ⏸")] });
+                    if (queue.voiceChannel.members.size >= 3)
+                        textChannel.send({ embeds: [newEmbed("info", user, member.displayName + " a mis en pause la lecture ⏸")] });
                 } else {
                     queue.audioPlayer.unpause();
-                    if (queue.playingMessage.reactions.cache.has("⏸")) queue.playingMessage.reactions.cache.get("⏸")!.remove();
-                    if (queue.voiceChannel.members.size >= 3) textChannel.send({ embeds: [newEmbed("info", user, member.displayName + " a repris la lecture ▶")] });
+                    if (queue.playingMessage.reactions.cache.has("⏸"))
+                        queue.playingMessage.reactions.cache.get("⏸")!.remove();
+                    if (queue.voiceChannel.members.size >= 3)
+                        textChannel.send({ embeds: [newEmbed("info", user, member.displayName + " a repris la lecture ▶")] });
                 }
                 break;
             }
@@ -89,11 +96,13 @@ function createReactionCollector(queue: Queue, track: Track, textChannel: TextCh
                 if (queue.volume <= 0) {
                     queue.volume = 100;
                     queue.audioPlayer.state.resource.volume?.setVolume(1);
-                    if (queue.voiceChannel.members.size >= 3) textChannel.send({ embeds: [newEmbed("info", user, member.displayName + " a unmute la lecture 🔊")] });
+                    if (queue.voiceChannel.members.size >= 3)
+                        textChannel.send({ embeds: [newEmbed("info", user, member.displayName + " a unmute la lecture 🔊")] });
                 } else {
                     queue.volume = 0;
                     queue.audioPlayer.state.resource.volume?.setVolume(0);
-                    if (queue.voiceChannel.members.size >= 3) textChannel.send({ embeds: [newEmbed("info", user, member.displayName + " a mute la lecture 🔇")] });
+                    if (queue.voiceChannel.members.size >= 3)
+                        textChannel.send({ embeds: [newEmbed("info", user, member.displayName + " a mute la lecture 🔇")] });
                 }
                 break;
             }
@@ -105,8 +114,8 @@ function createReactionCollector(queue: Queue, track: Track, textChannel: TextCh
                 if (queue.volume - 10 <= 0) queue.volume = 0;
                 else queue.volume = queue.volume - 10;
                 queue.audioPlayer.state.resource.volume?.setVolume(queue.volume / 100);
-                if (queue.voiceChannel.members.size >= 3) textChannel
-                    .send({ embeds: [newEmbed("info", user, member.displayName + " a diminué le volume 🔉", "Le volume est maintenant à " + queue.volume + "%")] });
+                if (queue.voiceChannel.members.size >= 3)
+                    textChannel.send({ embeds: [newEmbed("info", user, member.displayName + " a diminué le volume 🔉", "Le volume est maintenant à " + queue.volume + "%")] });
                 break;
             }
 
@@ -117,7 +126,8 @@ function createReactionCollector(queue: Queue, track: Track, textChannel: TextCh
                 if (queue.volume + 10 >= 100) queue.volume = 100;
                 else queue.volume = queue.volume + 10;
                 queue.audioPlayer.state.resource.volume?.setVolume(queue.volume / 100);
-                if (queue.voiceChannel.members.size >= 3) textChannel.send({ embeds: [newEmbed("info", user, member.displayName + " a augmenté le volume 🔊", "Le volume est maintenant à " + queue.volume + "%")] });
+                if (queue.voiceChannel.members.size >= 3)
+                    textChannel.send({ embeds: [newEmbed("info", user, member.displayName + " a augmenté le volume 🔊", "Le volume est maintenant à " + queue.volume + "%")] });
                 break;
             }
 
@@ -125,13 +135,17 @@ function createReactionCollector(queue: Queue, track: Track, textChannel: TextCh
                 if (!canModifyQueue(member)) return;
                 // turn off loopSong
                 queue.loopSong = false;
-                if (queue.playingMessage.reactions.cache.has("🔂")) queue.playingMessage.reactions.cache.get("🔂")!.remove();
+                if (queue.playingMessage.reactions.cache.has("🔂"))
+                    queue.playingMessage.reactions.cache.get("🔂")!.remove();
 
                 queue.loop = !queue.loop;
-                if (queue.playingMessage.reactions.cache.has("🔁")) queue.playingMessage.reactions.cache.get("🔁")!.remove();
-                if (queue.loop) queue.playingMessage.react("🔁");
+                if (queue.playingMessage.reactions.cache.has("🔁"))
+                    queue.playingMessage.reactions.cache.get("🔁")!.remove();
+                if (queue.loop)
+                    queue.playingMessage.react("🔁");
 
-                if (queue.voiceChannel.members.size >= 3) textChannel.send({ embeds: [newEmbed("info", user, member.displayName + " a " + (queue.loop ? "activé" : "désactivé") + " la lecture en boucle 🔁")] });
+                if (queue.voiceChannel.members.size >= 3)
+                    textChannel.send({ embeds: [newEmbed("info", user, member.displayName + " a " + (queue.loop ? "activé" : "désactivé") + " la lecture en boucle 🔁")] });
                 break;
             }
 
@@ -139,19 +153,24 @@ function createReactionCollector(queue: Queue, track: Track, textChannel: TextCh
                 if (!canModifyQueue(member)) return;
                 // turn off loop
                 queue.loop = false;
-                if (queue.playingMessage.reactions.cache.has("🔁")) queue.playingMessage.reactions.cache.get("🔁")!.remove();
+                if (queue.playingMessage.reactions.cache.has("🔁"))
+                    queue.playingMessage.reactions.cache.get("🔁")!.remove();
 
                 queue.loopSong = !queue.loopSong;
-                if (queue.playingMessage.reactions.cache.has("🔂")) queue.playingMessage.reactions.cache.get("🔂")!.remove();
-                if (queue.loopSong) queue.playingMessage.react("🔂");
+                if (queue.playingMessage.reactions.cache.has("🔂"))
+                    queue.playingMessage.reactions.cache.get("🔂")!.remove();
+                if (queue.loopSong)
+                    queue.playingMessage.react("🔂");
 
-                if (queue.voiceChannel.members.size >= 3) textChannel.send({ embeds: [newEmbed("info", user, member.displayName + " a " + (queue.loopSong ? "activé" : "désactivé") + " la lecture en boucle 🔂")] });
+                if (queue.voiceChannel.members.size >= 3)
+                    textChannel.send({ embeds: [newEmbed("info", user, member.displayName + " a " + (queue.loopSong ? "activé" : "désactivé") + " la lecture en boucle 🔂")] });
                 break;
             }
 
             case "⏹": {
                 if (!canModifyQueue(member)) return;
-                if (queue.voiceChannel.members.size >= 3) textChannel.send({ embeds: [newEmbed("info", user, member.displayName + " a arrêté la lecture ⏹")] });
+                if (queue.voiceChannel.members.size >= 3)
+                    textChannel.send({ embeds: [newEmbed("info", user, member.displayName + " a arrêté la lecture ⏹")] });
                 
                 queue.stop();
                 break;
@@ -224,11 +243,11 @@ export class Queue {
     public readyLock: boolean;
     public voiceConnection: VoiceConnection;
     public audioPlayer: AudioPlayer;
+    public currentTrack: Track | undefined;
     public tracks: Array<Track>;
     public lastTrack?: Track;
     public loop: boolean;
     public loopSong: boolean;
-    public votes: Array<Snowflake>;
     public playingMessage?: Message;
     public playingMessageCollector?: ReactionCollector;
     public voiceChannel?: VoiceChannel | StageChannel;
@@ -244,7 +263,6 @@ export class Queue {
         this.tracks = Array<Track>();
         this.loop = false;
         this.loopSong = false;
-        this.votes = Array<Snowflake>();
         this.volume = 100;
         this.voiceConnection.on("stateChange", async (_: any, newState: VoiceConnectionState) => {
             if (newState.status === VoiceConnectionStatus.Disconnected) {
@@ -312,6 +330,7 @@ export class Queue {
             } else if (newState.status === AudioPlayerStatus.Playing) {
                 // If the Playing state has been entered, then a new track has started playback.
                 (newState.resource as AudioResource<Track>).metadata.onStart();
+                this.currentTrack = (newState.resource as AudioResource<Track>).metadata;
             }
         });
 
@@ -342,8 +361,29 @@ export class Queue {
         this.audioPlayer.stop();
     }
 
+    /**
+     * Skip to the desired provided track index.
+     * 
+     * @returns {number} - 
+     */
+    public skipTo(index: number): boolean {
+        if (index < 0 || index >= this.tracks.length)
+            return false;
+
+        if (this.loop) {
+            for (let i = 0; i < index - 1; i++) {
+                this.tracks.push(this.tracks.shift()!);
+            }
+        } else {
+            this.tracks = this.tracks.slice(index - 1);
+        }
+
+        this.skip();
+        return true;
+    }
+
     public votesNeeded() {
-        return Math.ceil((this.voiceChannel?.members.size || 0) / 2);
+        return Math.ceil(((this.voiceChannel?.members.size || 0) ) / 2);
     }
 
     /**
@@ -351,11 +391,13 @@ export class Queue {
      * 
      * @returns {number} - number of votes left (null if song as been skipped)
      */
-    public voteskip(userId: Snowflake): number | null {
+    public voteSkip(userId: Snowflake): number | null {
+        if (this.audioPlayer.state.status === AudioPlayerStatus.Idle || !this.audioPlayer.state.resource) return -1;
+
         const votesNeeded = this.votesNeeded();
 
         // if votes are enough, skip and clear votes count
-        if (this.votes.length >= votesNeeded) {
+        if (this.audioPlayer.state.resource.metadata. + 1 >= votesNeeded) {
             this.skip();
 
             this.votes = [];
@@ -461,6 +503,7 @@ export class Track implements TrackData {
     public readonly duration: number;
     public readonly thumbnail: string;
     public readonly requester: GuildMember;
+    public readonly skipVotes: Snowflake[];
     public readonly onStart: () => void;
     public readonly onFinish: () => void;
     public readonly onError: (error: any) => void;
@@ -472,6 +515,7 @@ export class Track implements TrackData {
         this.duration = duration;
         this.thumbnail = thumbnail;
         this.requester = requester;
+        this.skipVotes = [];
         this.onStart = onStart;
         this.onFinish = onFinish;
         this.onError = onError;
