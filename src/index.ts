@@ -2,7 +2,7 @@
 // Main file
 //
 
-import Discord, { Collection, ColorResolvable, EmbedBuilder, GuildMember, IntentsBitField, Partials, Snowflake, User } from 'discord.js';
+import Discord, { ActivityType, Collection, ColorResolvable, EmbedBuilder, GuildMember, IntentsBitField, Partials, Snowflake, User } from 'discord.js';
 import fs from "fs";
 import { createRequire } from 'node:module';
 
@@ -21,7 +21,13 @@ export default config;
 // Create client
 const client = new Discord.Client({
     intents: [IntentsBitField.Flags.Guilds, IntentsBitField.Flags.GuildMembers, IntentsBitField.Flags.GuildBans, IntentsBitField.Flags.GuildEmojisAndStickers, IntentsBitField.Flags.GuildVoiceStates, IntentsBitField.Flags.GuildMessages, IntentsBitField.Flags.GuildIntegrations, IntentsBitField.Flags.GuildMessageReactions, IntentsBitField.Flags.DirectMessages, IntentsBitField.Flags.GuildPresences],
-    partials: [Partials.Channel, Partials.Message, Partials.Reaction]
+    partials: [Partials.Channel, Partials.Message, Partials.Reaction],
+    presence: {
+        activities: [{
+            name: config.activity,
+            type: ActivityType.Playing
+        }]
+    }
 });
 
 // Load modules
@@ -55,8 +61,6 @@ export const deletedMessages: Array<Snowflake> = [];
 // When ready
 client.on('ready', () => {
     console.log(`Logged in as ${client.user?.tag}!`);
-
-    client.user?.setActivity(config.custom_activity || ("Galactichante | " + "/play"));
 })
 
 // Functions

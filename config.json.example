@@ -7,7 +7,7 @@
   "disabledModules": [],
   "disabledCommands": [],
 
-  "custom_activity": null,
+  "activity": null,
 
   "optional_soundcloud_client_id": "",
   "optional_genius_token": "",
