@@ -14,7 +14,9 @@ export async function load(client: Client) {
         if (newState.channel && newState.member && roleOnVoiceChannels[newState.channel.name as any]) {
             if (newState.member.user.bot) return;
 
-            const role = newState.channel.guild.roles.cache.find(role => role.name === roleOnVoiceChannels[newState.channel?.name as any]);
+            const name = newState.channel.name;
+
+            const role = newState.channel.guild.roles.cache.find(role => role.name === roleOnVoiceChannels[name as any]);
 
             if (role) {
                 newState.member!.roles.add(role);
@@ -23,7 +25,9 @@ export async function load(client: Client) {
         }
 
         if (oldState.channel && oldState.member && roleOnVoiceChannels[oldState.channel.name as any]) {
-            const role = oldState.channel.guild.roles.cache.find(role => role.name === roleOnVoiceChannels[oldState.channel?.name as any]);
+            const name = oldState.channel.name;
+
+            const role = oldState.channel.guild.roles.cache.find(role => role.name === roleOnVoiceChannels[name as any]);
 
             if (role)
                 oldState.member.roles.remove(role);
