@@ -11,7 +11,7 @@ export async function load(client: Client) {
     const roleOnVoiceChannels: string[] = config.roleOnVoiceChannels;
 
     client.on('voiceStateUpdate', (oldState, newState) => {
-        if (newState.channel && newState.member && roleOnVoiceChannels[newState.channel.name as any]) {
+        if (newState.channel && newState.member) {
             if (newState.member.user.bot) return;
 
             const name = newState.channel.name;
@@ -24,7 +24,7 @@ export async function load(client: Client) {
             }
         }
 
-        if (oldState.channel && oldState.member && roleOnVoiceChannels[oldState.channel.name as any]) {
+        if (oldState.channel && oldState.member) {
             const name = oldState.channel.name;
 
             const role = oldState.channel.guild.roles.cache.find(role => role.name === roleOnVoiceChannels[name as any]);
