@@ -243,7 +243,7 @@ export class Queue {
     public readyLock: boolean;
     public voiceConnection: VoiceConnection;
     public audioPlayer: AudioPlayer;
-    public currentTrack: Track | undefined;
+    public skipVotes: Snowflake[];
     public tracks: Array<Track>;
     public lastTrack?: Track;
     public loop: boolean;
@@ -260,6 +260,7 @@ export class Queue {
         this.readyLock = false;
         this.voiceConnection = voiceConnection;
         this.audioPlayer = createAudioPlayer();
+        this.skipVotes = [];
         this.tracks = Array<Track>();
         this.loop = false;
         this.loopSong = false;
@@ -330,7 +331,6 @@ export class Queue {
             } else if (newState.status === AudioPlayerStatus.Playing) {
                 // If the Playing state has been entered, then a new track has started playback.
                 (newState.resource as AudioResource<Track>).metadata.onStart();
-                this.currentTrack = (newState.resource as AudioResource<Track>).metadata;
             }
         });
 
@@ -397,17 +397,17 @@ export class Queue {
         const votesNeeded = this.votesNeeded();
 
         // if votes are enough, skip and clear votes count
-        if (this.audioPlayer.state.resource.metadata. + 1 >= votesNeeded) {
+        if (this.skipVotes.length + 1 >= votesNeeded) {
             this.skip();
 
-            this.votes = [];
+            this.skipVotes = [];
             return null;
         }
 
         // add user id to votes array
-        this.votes.push(userId);
+        this.skipVotes.push(userId);
 
-        return votesNeeded - this.votes.length;
+        return votesNeeded - this.skipVotes.length;
     }
 
     /**
@@ -451,6 +451,7 @@ export class Queue {
             // Attempt to convert the Track into an AudioResource (i.e. start streaming the video)
             const resource = await nextTrack!.createAudioResource();
             this.audioPlayer.play(resource);
+            this.skipVotes = [];
             this.lastTrack = nextTrack;
             this.queueLock = false;
         } catch (error) {
@@ -503,7 +504,6 @@ export class Track implements TrackData {
     public readonly duration: number;
     public readonly thumbnail: string;
     public readonly requester: GuildMember;
-    public readonly skipVotes: Snowflake[];
     public readonly onStart: () => void;
     public readonly onFinish: () => void;
     public readonly onError: (error: any) => void;
@@ -515,7 +515,6 @@ export class Track implements TrackData {
         this.duration = duration;
         this.thumbnail = thumbnail;
         this.requester = requester;
-        this.skipVotes = [];
         this.onStart = onStart;
         this.onFinish = onFinish;
         this.onError = onError;

@@ -43,7 +43,7 @@ export async function execute(interaction: CommandInteraction): Promise<any> {
         const number = interaction.options.getInteger("nombre");
 
         if (!number || number === 1) {
-            if (queue.votes.includes(interaction.user.id))
+            if (queue.skipVotes.includes(interaction.user.id))
                 return interaction.followUp({ embeds: [newEmbed("error", interaction.user, "Vous avez déjà voté pour skipper cette chanson !")] });
 
             const votesLeft = queue.voteSkip(interaction.user.id);
