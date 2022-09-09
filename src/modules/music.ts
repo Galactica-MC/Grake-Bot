@@ -355,8 +355,9 @@ export class Queue {
     public skip() {
         // turn off loopSong
         this.loopSong = false;
-        if (this.playingMessage?.reactions.cache.has("🔁")) 
-            this.playingMessage?.reactions.cache.get("🔁")?.remove();
+        if (this.playingMessage && this.playingMessage.reactions.cache.has("🔁")) {
+            this.playingMessage.reactions.cache.get("🔁")?.remove();
+        }
 
         this.audioPlayer.stop();
     }

@@ -1,5 +1,5 @@
 {
-  "name": "galactichante-bot",
+  "name": "grake-bot",
   "version": "0.2.0-dev",
   "engines": {
     "node": ">=18.7.x"
@@ -40,7 +40,7 @@
     "ytsr": "^3.8.0"
   },
   "devDependencies": {
-    "@types/node": "^18.7.6",
+    "@types/node": "^18.7.16",
     "@typescript-eslint/eslint-plugin": "^5.33.1",
     "@typescript-eslint/parser": "^5.33.1",
     "eslint": "^8.22.0",
