@@ -33,16 +33,18 @@ export async function execute(interaction: CommandInteraction): Promise<any> {
         if (!canModifyQueue(interaction.member as GuildMember))
             return interaction.reply({ embeds: [newEmbed("error", interaction.user, "Vous devez être dans le même salon vocal que moi !")] }).catch(console.error);
 
+        const track = queue.audioPlayer.state.resource.metadata as Track;
+
         await (interaction.member as GuildMember).send({
             embeds: [
                 newEmbed(
                     "custom",
                     undefined,
                     "Chanson sauvegardée 📩",
-                    `[${(queue.audioPlayer.state.resource.metadata as Track).title}](${(queue.audioPlayer.state.resource.metadata as any).url})` +
-                    "\n\n**Demandé par:** " + (queue.audioPlayer.state.resource.metadata as Track).requester.toString() + " ``" + (queue.audioPlayer.state.resource.metadata as Track).requester.user.tag + "``" +
-                    "\n\n**Durée:** ``" + msToTime((queue.audioPlayer.state.resource.metadata as Track).duration) + "``",
-                    (queue.audioPlayer.state.resource.metadata as Track).thumbnail
+                    `[${track.title}](${track.url})` +
+                    "\n\n**Demandé par:** " + track.requester.toString() + " ``" + track.requester.user.tag + "``" +
+                    "\n\n**Durée:** ``" + (track.duration === null ? "◉ En direct" : msToTime(track.duration)) + "``",
+                    track.thumbnail
                 )
             ]
         });

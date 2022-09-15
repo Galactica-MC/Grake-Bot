@@ -66,6 +66,6 @@ export async function execute(interaction: CommandInteraction): Promise<any> {
             return interaction.followUp({ embeds: [newEmbed("success", interaction.user, "Les chansons ont été skip ⏭")] });
         }
 
-        await interaction.editReply({ embeds: [newEmbed("error", interaction.user, 'Mauvaise utilisation !', 'Veuillez respecter le format: ``/skip [nombre]``')] });
+        interaction.editReply({ embeds: [newEmbed("error", interaction.user, 'Mauvaise utilisation !', 'Veuillez respecter le format: ``/skip [nombre]``')] });
     } catch (error) { console.error(error); }
 }

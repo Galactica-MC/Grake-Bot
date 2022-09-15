@@ -39,20 +39,22 @@ export async function execute(interaction: CommandInteraction): Promise<any> {
         if (interaction.channel instanceof TextChannel && !interaction.channel?.permissionsFor(interaction.guild.members.me!).has([PermissionFlagsBits.ManageMessages, PermissionFlagsBits.AddReactions]))
             return interaction.reply({ embeds: [newEmbed("error", interaction.user, "Permissions insuffisantes !", "Il me manque l'autorisation d'ajouter des réactions dans ce salon.")] });
 
-        let query = (interaction.options.getString("playlist") || interaction.options.getString("chanson"))!;
+        let query = (interaction.options.getString("playlist") ?? interaction.options.getString("chanson"))!;
+        
         let limit = config.max_playlist_size || 10;
-        if (interaction.options.get('limite') && interaction.options.getInteger('limite')! > 0) {
-            if (interaction.options.getInteger('limite')! < limit || isStaff(interaction.member as GuildMember)) limit = interaction.options.getInteger('limite');
+        if (interaction.options.getInteger('limite') !== null && interaction.options.getInteger('limite')! > 0) {
+            if (interaction.options.getInteger('limite')! < limit || isStaff(interaction.member as GuildMember))
+                limit = interaction.options.getInteger('limite');
         }
 
         if (!(interaction.member as GuildMember).voice.channel)
-            return await interaction.reply({ embeds: [newEmbed("error", interaction.user, "Vous devez d'abord rejoindre un salon vocal !")] });
+            return interaction.reply({ embeds: [newEmbed("error", interaction.user, "Vous devez d'abord rejoindre un salon vocal !")] });
 
         let queue = queues.get(interaction.guildId!);
         if (!queue && interaction.guild.members.me) {
             const channel: VoiceChannel | StageChannel = (interaction.member as GuildMember).voice.channel!;
             if (!channel.permissionsFor(interaction.guild.members.me).has(PermissionFlagsBits.Connect && PermissionFlagsBits.Speak))
-                return await interaction.editReply({ embeds: [newEmbed("error", interaction.user, "Les permissions de ce salon vocal sont insuffisantes !")] });
+                return interaction.editReply({ embeds: [newEmbed("error", interaction.user, "Les permissions de ce salon vocal sont insuffisantes !")] });
             if (channel.type !== ChannelType.GuildVoice && channel.type !== ChannelType.GuildStageVoice) return;
             queue = new Queue(joinVoiceChannel({
                 channelId: channel.id,
@@ -71,7 +73,7 @@ export async function execute(interaction: CommandInteraction): Promise<any> {
         }
 
         if (!queue || !interaction.guild.members.me?.voice.channelId)
-            return await interaction.reply({ embeds: [newEmbed("error", interaction.user, "Impossible de créer la file d'attente !")] });
+            return interaction.reply({ embeds: [newEmbed("error", interaction.user, "Impossible de créer la file d'attente !")] });
 
         await interaction.reply({
             embeds: [newEmbed("custom", interaction.user, "Recherche en cours pour `" + query + "` 🔎")],
@@ -117,26 +119,21 @@ export async function execute(interaction: CommandInteraction): Promise<any> {
             });
 
             // avoid cases when there are nothing on the search results.
-            if (!playlist || playlist.tracks.length == 0)
+            if (!playlist)
                 return interaction.editReply({ embeds: [newEmbed("error", interaction.user, "Aucun résultat pour: `" + query + "` !")] });
 
-            // Get the total length of the queue
-            let totalLength = 0;
-            queue.tracks.forEach((track: Track) => {
-                if (track.duration == 0) totalLength = -1;
-                if (track.duration !== -1) totalLength += track.duration;
-            });
+            // Get the duration of the queue
+            const duration = queue.getDuration(true);
 
             // Reply a success message to the user and enqueue the tracks
             let embed = newEmbed("custom", interaction.user, "Playlist ajoutée à la file d'attente ⏱", `[${playlist.title}](${playlist.url})`, playlist.thumbnail, "Random")
                 .addFields(
                     { name: "Nombre de chansons utilisées:", value: "`" + playlist.tracks.length + "`" },
-                    { name: "Durée:", value: "`" + msToTime(playlist.duration) + "`", inline: true },
+                    { name: "Durée:", value: "`" + (playlist.duration === null ? "Indéfini / ◉ En direct" : msToTime(playlist.duration)) + "`", inline: true },
                 );
             if (queue.audioPlayer.state.status !== AudioPlayerStatus.Idle && queue.audioPlayer.state.resource) {
-                let playingSongLength = (queue.audioPlayer.state.resource.metadata as Track).duration - queue.audioPlayer.state.resource.playbackDuration;
                 embed = embed.addFields(
-                    { name: "Temps avant lecture:", value: "`" + ((totalLength == -1 || playingSongLength <= 0) ? "Indéfini / ◉ En direct" : msToTime(totalLength + playingSongLength)) + "`", inline: true },
+                    { name: "Temps avant lecture:", value: "`" + (duration === null ? "Indéfini / ◉ En direct" : msToTime(duration)) + "`", inline: true },
                     { name: "Positions:", value: "`" + (queue.audioPlayer.state.resource ? queue.tracks.length + 1 : 0) + (playlist.tracks.length > 1 ? ("-" + (queue.audioPlayer.state.resource ? queue.tracks.length + playlist.tracks.length : queue.tracks.length + playlist.tracks.length - 1)) : "") + "`", inline: true }
                 );
             }

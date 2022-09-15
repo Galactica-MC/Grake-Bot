@@ -10,7 +10,8 @@ import play, { SoundCloudTrack } from "play-dl";
 import ytdl from "ytdl-core";
 import ytpl from "ytpl";
 import { createRequire } from "node:module";
-
+// import playdl from 'play-dl';
+ 
 const require = createRequire(import.meta.url);
 const scdl = require("soundcloud-downloader").default;
 
@@ -36,7 +37,7 @@ function createReactionCollector(queue: Queue, track: Track, textChannel: TextCh
     const filter = (_reaction: MessageReaction, user: User) => user.id !== textChannel.client.user?.id;
     queue.playingMessageCollector = queue.playingMessage?.createReactionCollector({
         filter,
-        time: track.duration > 0 ? track.duration : 600000
+        time: track.duration !== null ? track.duration : 600000
     });
 
     queue.playingMessageCollector?.on("collect", async (reaction: MessageReaction, user: User) => {
@@ -180,7 +181,7 @@ function createReactionCollector(queue: Queue, track: Track, textChannel: TextCh
 
     queue.playingMessageCollector?.on("end", () => {
         if (queue.playingMessage && !deletedMessages.includes(queue.playingMessage.id)) {
-            if (queue.audioPlayer.state.status === AudioPlayerStatus.Paused || track.duration == 0) {
+            if (queue.audioPlayer.state.status === AudioPlayerStatus.Paused || track.duration === null) {
                 createReactionCollector(queue, track, textChannel);
             }
         }
@@ -199,7 +200,7 @@ export async function sendPlayingMessage(queue: Queue, track: Track, user: User)
                     "En cours 🎶",
                     "[" + track.title + "](" + track.url + ")" +
                     "\n\n**Demandé par:** " + track.requester.toString() + " ``" + track.requester.user.tag + "``" +
-                    "\n\n**Durée:** ``" + (track.duration === 0 ? "◉ En direct" : msToTime(track.duration)) + "``" +
+                    "\n\n**Durée:** ``" + (track.duration === null ? "◉ En direct" : msToTime(track.duration)) + "``" +
                     (queue.tracks[0] ? ("\n\n**Prochaine chanson:** [" + queue.tracks[0].title + "](" + queue.tracks[0].url + ")") : ""),
                     track.thumbnail,
                     "#69AFE9"
@@ -246,6 +247,7 @@ export class Queue {
     public skipVotes: Snowflake[];
     public tracks: Array<Track>;
     public lastTrack?: Track;
+    public duration?: number | null;
     public loop: boolean;
     public loopSong: boolean;
     public playingMessage?: Message;
@@ -340,13 +342,39 @@ export class Queue {
     }
 
     /**
-     * Adds a new Track to the queue.
-     *
-     * @param track The track to add to the queue
-     */
-    public enqueue(track: Track) {
-        this.tracks.push(track);
-        void this.processQueue();
+     * Get the duration of the queue by calculating the duration of each track
+     * 
+     * @param withCurrentTrackLeftDuration The duration of the current track left to play will be added to the duration
+     * @returns {number} - duration in millisecond(s)
+    */
+    public getDuration(withCurrentTrackLeftDuration? : boolean): number | null {
+        let duration = 0;
+        this.tracks.forEach((track: Track): any => {
+            if (track.duration === null) 
+                return null;
+                console.log(track.duration);
+            duration += track.duration;
+        });
+        // for each track, add the duration to the duration variable
+        for (let i = 0; i < this.tracks.length; i++) {
+            if (this.tracks[i]!.duration === null) 
+                return null;
+            duration += this.tracks[i].duration!;
+        }
+
+
+        if (withCurrentTrackLeftDuration && this.audioPlayer.state.status === AudioPlayerStatus.Playing) {
+            const resource = (this.audioPlayer.state.resource as AudioResource<Track>);
+            const currentTrackDuration = resource.metadata.duration;
+            const playbackDuration = resource.playbackDuration;
+
+            if (currentTrackDuration === null)
+                return null;
+
+            duration += currentTrackDuration - playbackDuration;
+        }
+
+        return duration;
     }
 
     /**
@@ -359,6 +387,8 @@ export class Queue {
             this.playingMessage.reactions.cache.get("🔁")?.remove();
         }
 
+        this.duration = this.getDuration()
+
         this.audioPlayer.stop();
     }
 
@@ -368,7 +398,7 @@ export class Queue {
      * @returns {number} - 
      */
     public skipTo(index: number): boolean {
-        if (index < 0 || index >= this.tracks.length)
+        if (index < 0 || index > this.tracks.length)
             return false;
 
         if (this.loop) {
@@ -417,8 +447,21 @@ export class Queue {
     public stop() {
         this.queueLock = true;
         this.tracks = [];
+        this.duration = undefined;
         this.audioPlayer.stop(true);
         this.queueLock = false;
+    }
+
+    /**
+     * Adds a new Track to the queue.
+     *
+     * @param track The track to add to the queue
+     */
+    public enqueue(track: Track) {
+        this.tracks.push(track);
+        if (this.duration === undefined)
+            this.duration = track.duration;
+        void this.processQueue();
     }
 
     /**
@@ -478,7 +521,7 @@ export interface TrackData {
     url: string;
     type: string;
     title: string;
-    duration: number;
+    duration: number | null;
     thumbnail: string;
     requester: GuildMember;
     onStart: () => void;
@@ -502,7 +545,7 @@ export class Track implements TrackData {
     public readonly url: string;
     public readonly type: string;
     public readonly title: string;
-    public readonly duration: number;
+    public readonly duration: number | null;
     public readonly thumbnail: string;
     public readonly requester: GuildMember;
     public readonly onStart: () => void;
@@ -559,37 +602,30 @@ export class Track implements TrackData {
      * @returns The created Track
      */
     public static async from(query: string, type: string | undefined, requester: GuildMember, methods: Pick<Track, 'onStart' | 'onFinish' | 'onError'>): Promise<Track | null> {
-        let info = {
-            url: "",
-            type: "Unknown",
-            title: "Unknown Track",
-            duration: 0,
-            thumbnail: "",
-            requester: requester
-        };
+        let url = "";
+        let title = "Unknown Track";
+        let duration: number | null = 0;
+        let thumbnail = "";
 
         function isValidHttpUrl(string: string) {
-            let url;
-
             try {
-                url = new URL(string);
+                let url = new URL(string);
+                return url.protocol === "http:" || url.protocol === "https:";
             } catch (_) {
                 return false;
             }
-
-            return url.protocol === "http:" || url.protocol === "https:";
         }
 
         if (type === undefined) {
             if (query.startsWith('https://www.youtube.com/') || query.startsWith('https://youtu.be/') || query.startsWith('https://m.youtube.com/')) {
-                info.type = 'YouTube';
-                info.url = query;
+                type = 'YouTube';
+                url = query;
             } else if (query.startsWith('https://music.youtube.com/')) {
-                info.type = 'YouTube';
-                info.url = query;
+                type = 'YouTube';
+                url = query;
             } else if (scdl.isValidUrl(query)) {
-                info.type = 'SoundCloud';
-                info.url = query;
+                type = 'SoundCloud';
+                url = query;
             } else if (query.startsWith('https://open.spotify.com/') || query.startsWith('https://spotify.com')) {
                 // const trackInfo = await spotifyUrlInfo.getData(query);
                 // const filters1 = await ytsr.getFilters(`${trackInfo.name} ${trackInfo.artists ? " - " + trackInfo.artists[0].name : ""}`);
@@ -597,40 +633,42 @@ export class Track implements TrackData {
                 // if (!filter1?.url) return null;
                 // const results = await ytsr(filter1.url, { limit: 1 });
                 // const result: any = results.items[0];
-                // info.type = 'YouTube';
+                type = 'Unknown';
                 // info.url = result.url;
+                url = query;
             } else if (isValidHttpUrl(query)) {
                 // TODO: others url types handling
-                info.url = query;
+                type = 'Unknown';
+                url = query;
             } else {
                 const filters1 = await ytsr.getFilters(query);
                 const filter1 = filters1.get('Type')?.get('Video');
                 if (!filter1?.url) return null;
                 const results = await ytsr(filter1.url, { limit: 1 });
                 const result: any = results.items[0];
-                info.type = 'YouTube';
-                info.url = result.url;
+                type = 'YouTube';
+                url = result.url;
             }
         } else {
-            info.url = query;
-            info.type = type;
+            url = query;
         }
 
-        switch (info.type) {
+        switch (type) {
             case 'YouTube': {
-                const trackInfo = await ytdl.getInfo(info.url);
-                info.url = trackInfo.videoDetails.video_url;
-                info.title = trackInfo.videoDetails.title;
-                info.duration = parseInt(trackInfo.videoDetails.lengthSeconds) * 1000;
-                info.thumbnail = trackInfo.videoDetails.thumbnails[0] ? trackInfo.videoDetails.thumbnails[0].url : "";
+                const trackInfo = await ytdl.getInfo(url);
+                url = trackInfo.videoDetails.video_url;
+                title = trackInfo.videoDetails.title;
+                const durationSeconds = parseInt(trackInfo.videoDetails.lengthSeconds);
+                duration = durationSeconds > 0 ? durationSeconds * 1000 : null;
+                thumbnail = trackInfo.videoDetails.thumbnails[0] ? trackInfo.videoDetails.thumbnails[0].url : "";
                 break;
             }
             case 'SoundCloud': {
-                const trackInfo = await scdl.getInfo(info.url);
-                info.url = trackInfo.permalink_url!;
-                info.title = trackInfo.title!;
-                info.duration = trackInfo.duration!;
-                info.thumbnail = trackInfo.artwork_url!;
+                const trackInfo = await scdl.getInfo(url);
+                url = trackInfo.permalink_url;
+                title = trackInfo.title;
+                duration = trackInfo.duration;
+                thumbnail = trackInfo.artwork_url;
                 break;
             }
         }
@@ -652,12 +690,12 @@ export class Track implements TrackData {
         };
 
         return new Track({
-            url: info.url,
-            type: info.type,
-            title: info.title,
-            duration: info.duration,
-            thumbnail: info.thumbnail,
-            requester: info.requester,
+            url: url,
+            type: type,
+            title: title,
+            duration: duration,
+            thumbnail: thumbnail,
+            requester: requester,
             ...wrappedMethods,
         });
     }
@@ -677,7 +715,7 @@ export interface PlaylistData {
     url: string;
     type: string;
     title: string;
-    duration: number;
+    duration: number | null;
     thumbnail: string;
     requester: GuildMember;
     tracks: Array<Track>;
@@ -691,7 +729,7 @@ export class Playlist implements PlaylistData {
     public readonly url: string;
     public readonly type: string;
     public readonly title: string;
-    public readonly duration: number;
+    public readonly duration: number | null;
     public readonly thumbnail: string;
     public readonly requester: GuildMember;
     public readonly tracks: Array<Track>;
@@ -715,28 +753,20 @@ export class Playlist implements PlaylistData {
      * @param {noop} methods Lifecycle callbacks
      * @returns The created Playlist
      */
-    public static async from(query: string, type: string | undefined, limit: any, requester: GuildMember, methods: Pick<Track, "onStart" | "onFinish" | "onError">): Promise<Playlist | null> {
-        let info = {
-            url: "",
-            type: "Unknown",
-            title: "Unknown Playlist",
-            duration: 0,
-            thumbnail: "",
-            requester: requester,
-            tracks: Array<Track>()
-        };
-
+    public static async from(query: string, type: string | undefined, limit: number, requester: GuildMember, methods: Pick<Track, "onStart" | "onFinish" | "onError">): Promise<Playlist | null> {
+        let url = "";
+        let title = "Unknown Playlist";
+        let thumbnail = "";
+        let duration: number | null = 0;
+        let tracks = Array<Track>();
 
         function isValidHttpUrl(string: string) {
-            let url;
-
             try {
-                url = new URL(string);
+                let url = new URL(string);
+                return url.protocol === "http:" || url.protocol === "https:";
             } catch (_) {
                 return false;
             }
-
-            return url.protocol === "http:" || url.protocol === "https:";
         }
 
         const YouTubePlaylistRegex = /(?:https?:\/\/)?(?:www\.)?(?:m\.)?(?:music\.)?youtu(?:be)?\.(?:com|be)\/playlist\?(?:list=)([a-zA-Z0-9_-]{34})/;
@@ -744,79 +774,125 @@ export class Playlist implements PlaylistData {
 
         if (type === undefined) {
             if (YouTubePlaylistRegex.test(query)) {
-                info.type = 'YouTube';
-                info.url = query;
+                type = 'YouTube';
+                url = query;
             } else if (scdl.isPlaylistURL(query)) {
-                info.type = 'SoundCloud';
-                info.url = query;
+                type = 'SoundCloud';
+                url = query;
             } else if (SpotifyPlaylistRegex.test(query)) {
-                info.type = 'Spotify';
-                info.url = query;
+                type = 'Spotify';
+                url = query;
             } else if (isValidHttpUrl(query)) {
                 // TODO: others url types handling
+                type = 'Unknown';
+                url = query;
             } else {
                 const filters1 = await ytsr.getFilters(query);
                 const filter1 = filters1.get('Type')?.get('Playlist');
-                if (!filter1?.url) return null;
+                if (!filter1?.url)
+                    return null; // Subject to issues
+                
                 const results = await ytsr(filter1.url, { limit: 1 });
                 const result: any = results.items[0];
-                info.type = 'YouTube';
-                info.url = result.url;
+                type = 'YouTube';
+                url = result.url;
             }
+        } else {
+            url = query;
         }
 
-        switch (info.type) {
+        switch (type) {
             case 'YouTube': {
-                const playlist = await ytpl(info.url, { limit: limit });
-                info.url = playlist.url;
-                info.title = playlist.title;
-                info.thumbnail = playlist.bestThumbnail.url ? playlist.bestThumbnail.url : "";
+                const playlist = await ytpl(url, { limit: limit });
+                url = playlist.url;
                 for (const item of playlist.items) {
-                    if (item.durationSec) info.duration += item.durationSec * 1000;
-                    const track = await Track.from(item.url, 'YouTube', info.requester, methods);
-                    if (track) info.tracks.push(track);
+                    const track = await Track.from(item.url, 'YouTube', requester, methods);
+                    if (!track)
+                        continue;
+                    
+                    if (track.duration == null) {
+                        duration = null;
+                    } else if (duration !== null) {
+                        duration += track.duration;
+                    }
+
+                    tracks.push(track);
                 }
+                if (tracks.length === 0) {
+                    return null; // Subject to issues
+                }
+
+                title = "Playlist YouTube - " + (playlist.title || tracks[0]!.title);
+                thumbnail = playlist.bestThumbnail.url || tracks[0]!.thumbnail;
                 break;
             }
 
             case 'SoundCloud': {
-                // TODO: config issues with requester.client.config.optional_soundcloud_client_id
-                const playlist = await scdl.getSetInfo(info.url);
-                info.url = playlist.permalink_url;
-                info.title = playlist.label_name ? playlist.label_name : "Playlist SoundCloud - " + playlist.tracks[0].title;
-                info.thumbnail = playlist.artwork_url ? playlist.artwork_url : playlist.tracks[0].artwork_url!;
-                info.duration = playlist.duration;
+                // TODO: requester.client.config.optional_soundcloud_client_id
+                const playlist = await scdl.getSetInfo(url);
+                url = playlist.permalink_url;
                 const playlistLimitedTracks = playlist.tracks.slice(0, limit);
                 for (const trackInfo of playlistLimitedTracks) {
-                    if (!info.duration) info.duration += trackInfo.duration!;
-                    const track = await Track.from(trackInfo.permalink_url!, 'SoundCloud', info.requester, methods);
-                    if (track) info.tracks.push(track);
+                    const track = await Track.from(trackInfo.permalink_url, 'SoundCloud', requester, methods);
+                    if (!track)
+                        continue;
+
+                    if (track.duration == null) {
+                        duration = null;
+                    } else if (duration !== null) {
+                        duration += track.duration;
+                    }
+
+                    tracks.push(track);
                 }
+                if (tracks.length === 0) {
+                    return null; // Subject to issues
+                }
+
+                title = "Playlist SoundCloud - " + (playlist.label_name || tracks[0]!.title)
+                thumbnail = playlist.artwork_url || tracks[0]!.thumbnail;
                 break;
             }
 
             case 'Spotify': {
-                // const playlistLimitedTracks = (await spotifyUrlInfo.getTracks(info.url)).slice(0, limit);
-                // for (const trackInfo of playlistLimitedTracks) {
-                //     const track = await Track.from(`${trackInfo.name} ${trackInfo.artists ? (" - " + trackInfo.artists[0]?.name) : ""}`, undefined, info.requester, methods);
-                //     if (!track) continue;
-                //     info.duration += track.duration!;
-                //     if (track) info.tracks.push(track);
+                // let spot = await playdl.spotify(url);
+                // if (spot.type === 'playlist') {
+                //     spot = spot as playdl.SpotifyPlaylist;
+                // } else {
+                //     return null; // Subject to issues
                 // }
-                // info.title = "Playlist Spotify - " + info.tracks[0]!.title;
-                // info.thumbnail = info.tracks[0]!.thumbnail;
+                // url = spot.url;
+                // const playlistTracks = await spot.all_tracks();
+                // const playlistLimitedTracks = playlistTracks.slice(0, limit);
+                // for (const spotifyTrack of playlistLimitedTracks) {
+                //     const track = await Track.from(`${spotifyTrack.name} - ${spotifyTrack.artists[0]?.name || ""}`, undefined, requester, methods);
+                //     if (!track) continue;
+                    
+                //     if (track.duration == null) {
+                //        duration = null;
+                //     } else if (duration !== null) {
+                //        duration += track.duration;
+                //      }
+                //     tracks.push(track);
+                // }
+                // if (tracks.length === 0) {
+                //     return null; // Subject to issues
+                // }
+
+                // title = "Playlist Spotify - " + (spot.name || tracks[0]!.title);
+                // thumbnail = spot.thumbnail.url || tracks[0]!.thumbnail;
                 break;
             }
         }
 
         return new Playlist({
-            url: info.url,
-            type: info.type,
-            title: info.title,
-            duration: info.duration,
-            thumbnail: info.thumbnail,
-            requester: info.requester,
-            tracks: info.tracks
+            url: url,
+            type: type,
+            title: title,
+            duration: duration,
+            thumbnail: thumbnail,
+            requester: requester,
+            tracks: tracks
         });
     }
 }

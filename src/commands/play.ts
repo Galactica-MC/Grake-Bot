@@ -119,20 +119,16 @@ export async function execute(interaction: CommandInteraction): Promise<any> {
             if (!track)
                 return interaction.editReply({ embeds: [newEmbed("error", interaction.user, "Aucun résultat pour: `" + query + "` !")] });
 
-            // Get the total length of the queue
-            let totalLength = 0;
-            queue.tracks.forEach((track: Track) => {
-                if (track.duration == 0) totalLength = -1;
-                if (track.duration !== -1) totalLength += track.duration;
-            });
+            // Get the duration of the queue
+            const duration = queue.getDuration(true);
 
             // Reply a success message to the user and enqueue the track
             let embed = newEmbed("custom", interaction.user, "Ajouté à la file d'attente ⏱", `[${track.title}](${track.url})`, track.thumbnail, "Random")
-                .addFields({ name: "Durée:", value: "`" + (track.duration === 0 ? "◉ En direct" : msToTime(track.duration)) + "`", inline: true });
+                .addFields({ name: "Durée:", value: "`" + (track.duration === null ? "◉ En direct" : msToTime(track.duration)) + "`", inline: true });
+                
             if (queue.audioPlayer.state.status !== AudioPlayerStatus.Idle && queue.audioPlayer.state.resource) {
-                let playingSongLength = (queue.audioPlayer.state.resource.metadata as Track).duration - queue.audioPlayer.state.resource.playbackDuration;
                 embed = embed.addFields(
-                    { name: "Temps avant lecture:", value: "`" + ((totalLength == -1 || playingSongLength <= 0) ? "Indéfini / ◉ En direct" : msToTime(totalLength + playingSongLength)) + "`", inline: true },
+                    { name: "Temps avant lecture:", value: "`" + (duration === null ? "Indéfini / ◉ En direct" : msToTime(duration)) + "`", inline: true },
                     { name: "Position:", value: "`" + (queue.audioPlayer.state.resource ? queue.tracks.length + 1 : 0) + "`", inline: true }
                 );
             }

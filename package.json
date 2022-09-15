@@ -27,12 +27,10 @@
     "discord.js": "^14.2.0",
     "genius-lyrics": "^4.4.0",
     "leo-profanity": "^1.5.1",
-    "node-spotify-api": "^1.1.1",
     "play-dl": "^1.9.5",
     "pm2": "^5.2.0",
     "soundcloud-downloader": "^1.0.0",
     "spotify-uri": "^3.0.2",
-    "spotify-url-info": "^3.1.4",
     "string-progressbar": "^1.0.4",
     "twitter-api-v2": "^1.12.3",
     "ytdl-core": "^4.11.2",
@@ -46,5 +44,9 @@
     "eslint": "^8.22.0",
     "tsconfig-paths": "^4.1.0",
     "typescript": "^4.7.4"
+  },
+  "optionalDependencies": {
+    "sodium-native": "^3.4.1",
+    "libsodium-wrappers": "^0.7.10"
   }
 }
