@@ -46,7 +46,11 @@ export async function execute(interaction: CommandInteraction): Promise<any> {
 
         const volume = interaction.options.getInteger("pourcentage");
 
-        if (!volume) return interaction.reply({ embeds: [newEmbed("info", interaction.user, "Le volume actuel est: **" + queue.volume + "%** " + volumeEmoji())] }).catch(console.error);
+        if (!volume)
+            return interaction.reply({ embeds: [newEmbed("info", interaction.user, "Le volume actuel est: **" + queue.volume + "%** " + volumeEmoji())] }).catch(console.error);
+
+        if (!queue.audioPlayer.state.resource.volume)
+            return interaction.reply({ embeds: [newEmbed("failure", interaction.user, "Le volume ne peut pas être changé !")] }).catch(console.error);
 
         if (volume > 100 || volume < 0)
             return interaction.reply({ embeds: [newEmbed("failure", interaction.user, 'Veuillez utiliser un nombre valide !', "Ce doit être un nombre de 0 à 100.")] }).catch(console.error);

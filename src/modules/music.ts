@@ -2,7 +2,7 @@
 // Music module
 //
 
-import type { GuildMember, Message, MessageOptions, MessagePayload, MessageReaction, ReactionCollector, Snowflake, StageChannel, TextChannel, User, VoiceChannel } from "discord.js";
+import { ChannelType, GuildMember, Message, MessageOptions, MessagePayload, MessageReaction, ReactionCollector, Snowflake, StageChannel, TextChannel, User, VoiceChannel } from "discord.js";
 import { AudioPlayer, AudioPlayerState, AudioPlayerStatus, AudioResource, createAudioPlayer, createAudioResource, entersState, VoiceConnection, VoiceConnectionDisconnectReason, VoiceConnectionState, VoiceConnectionStatus } from "@discordjs/voice";
 import { deletedMessages, msToTime, newEmbed } from "../index.js";
 import ytsr from "ytsr";
@@ -491,7 +491,7 @@ export class Queue {
 
         try {
             // Attempt to convert the Track into an AudioResource (i.e. start streaming the video)
-            const resource = await nextTrack!.createAudioResource();
+            const resource = await nextTrack!.createAudioResource(this.voiceChannel?.type !== ChannelType.GuildStageVoice);
             this.audioPlayer.play(resource);
             this.skipVotes = [];
             this.lastTrack = nextTrack;
@@ -566,7 +566,7 @@ export class Track implements TrackData {
      * Creates an AudioResource from this Track.
      * @returns audio resource
      */
-    public createAudioResource(): Promise<AudioResource<Track>> {
+    public createAudioResource(inlineVolume?: boolean): Promise<AudioResource<Track>> {
         return new Promise(async (resolve, reject) => {
             let stream = null;
             try {
@@ -582,11 +582,12 @@ export class Track implements TrackData {
                 return;
             }
 
-            if (stream && stream.stream) resolve(createAudioResource(stream.stream, {
-                inputType: stream.type,
-                metadata: this,
-                inlineVolume: true
-            }));
+            if (stream && stream.stream)
+                resolve(createAudioResource(stream.stream, {
+                    inputType: stream.type,
+                    metadata: this,
+                    inlineVolume: inlineVolume
+                }));
         });
     }
 
