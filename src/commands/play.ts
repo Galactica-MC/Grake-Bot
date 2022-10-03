@@ -102,8 +102,10 @@ export async function execute(interaction: CommandInteraction): Promise<any> {
                             let messageId = queue.playingMessage.id;
                             queue.playingMessage = undefined;
                             setTimeout(async () => {
-                                await queue?.textChannel?.messages.cache.get(messageId)?.delete().catch(console.error);
-                                deletedMessages.push(messageId);
+                                if (queue && queue.textChannel) {
+                                    await queue.textChannel.messages.cache.get(messageId)?.delete().catch(console.error);
+                                    deletedMessages.push(messageId);
+                                }
                             }, 2500);
                         }
                     }
@@ -111,7 +113,12 @@ export async function execute(interaction: CommandInteraction): Promise<any> {
                 async onError(error) {
                     console.warn(error);
 
-                    return interaction.followUp({ embeds: [newEmbed("error", interaction.user, "Une erreur est survenue lors de la lecture !", error.message)] }).catch(console.warn);
+                    if (queue && queue.textChannel) {
+                        if (interaction.isRepliable())
+                            interaction.followUp({ embeds: [newEmbed("error", interaction.user, "Une erreur est survenue lors de la lecture !", error.message)] });
+                        else
+                            queue.sendMessage({ embeds: [newEmbed("error", undefined, "Une erreur est survenue lors de la lecture !", error.message)] });
+                    }
                 },
             });
 

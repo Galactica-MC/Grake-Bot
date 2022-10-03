@@ -2,7 +2,7 @@
 // Music module
 //
 
-import type { GuildMember, Message, MessageReaction, ReactionCollector, Snowflake, StageChannel, TextChannel, User, VoiceChannel } from "discord.js";
+import type { GuildMember, Message, MessageOptions, MessagePayload, MessageReaction, ReactionCollector, Snowflake, StageChannel, TextChannel, User, VoiceChannel } from "discord.js";
 import { AudioPlayer, AudioPlayerState, AudioPlayerStatus, AudioResource, createAudioPlayer, createAudioResource, entersState, VoiceConnection, VoiceConnectionDisconnectReason, VoiceConnectionState, VoiceConnectionStatus } from "@discordjs/voice";
 import { deletedMessages, msToTime, newEmbed } from "../index.js";
 import ytsr from "ytsr";
@@ -339,6 +339,10 @@ export class Queue {
         this.audioPlayer.on('error', (error: { message: string; name: string; resource: any; }) => (error.resource as AudioResource<Track>).metadata.onError(error));
 
         voiceConnection.subscribe(this.audioPlayer);
+    }
+
+    public sendMessage(options: string | MessagePayload | MessageOptions): Promise<Message<true>> | undefined {
+        return this.textChannel?.send(options);
     }
 
     /**
