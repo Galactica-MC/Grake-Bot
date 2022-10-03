@@ -349,17 +349,11 @@ export class Queue {
     */
     public getDuration(withCurrentTrackLeftDuration? : boolean): number | null {
         let duration = 0;
-        this.tracks.forEach((track: Track): any => {
-            if (track.duration === null) 
-                return null;
-                console.log(track.duration);
-            duration += track.duration;
-        });
         // for each track, add the duration to the duration variable
         for (let i = 0; i < this.tracks.length; i++) {
-            if (this.tracks[i]!.duration === null) 
+            if (this.tracks[i]?.duration === null) 
                 return null;
-            duration += this.tracks[i].duration!;
+            duration += this.tracks[i]?.duration!;
         }
 
 
