@@ -19,34 +19,35 @@
     "build": "tsc --project tsconfig.json"
   },
   "dependencies": {
-    "@discordjs/opus": "^0.8.0",
-    "@discordjs/rest": "^1.0.1",
-    "@discordjs/voice": "^0.11.0",
+    "@discordjs/opus": "^0.9.0",
+    "@discordjs/voice": "^0.13.0",
+    "@discordjs/rest": "^1.3.0",
+    "discord.js": "^14.6.0",
     "array-move": "^4.0.0",
-    "discord-api-types": "^0.37.3",
-    "discord.js": "^14.2.0",
     "genius-lyrics": "^4.4.0",
     "leo-profanity": "^1.5.1",
-    "play-dl": "^1.9.5",
+    "play-dl": "^1.9.6",
     "pm2": "^5.2.0",
     "soundcloud-downloader": "^1.0.0",
     "spotify-uri": "^3.0.2",
     "string-progressbar": "^1.0.4",
-    "twitter-api-v2": "^1.12.3",
     "ytdl-core": "^4.11.2",
     "ytpl": "^2.3.0",
     "ytsr": "^3.8.0"
   },
   "devDependencies": {
-    "@types/node": "^18.7.16",
-    "@typescript-eslint/eslint-plugin": "^5.33.1",
-    "@typescript-eslint/parser": "^5.33.1",
-    "eslint": "^8.22.0",
+    "@types/node": "^18.11.9",
+    "@typescript-eslint/eslint-plugin": "^5.44.0",
+    "@typescript-eslint/parser": "^5.44.0",
+    "eslint": "^8.28.0",
     "tsconfig-paths": "^4.1.0",
-    "typescript": "^4.7.4"
+    "typescript": "4.9.3"
   },
   "optionalDependencies": {
     "sodium-native": "^3.4.1",
     "libsodium-wrappers": "^0.7.10"
+  },
+  "overrides": {
+    "discord-api-types": "0.37.14"
   }
 }
