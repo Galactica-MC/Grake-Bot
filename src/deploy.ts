@@ -1,7 +1,6 @@
-import { Routes } from "discord.js";
+import { generateDependencyReport } from "@discordjs/voice";
+import { REST, Routes } from "discord.js";
 import { createRequire } from "module";
-import { REST } from '@discordjs/rest';
-import { generateDependencyReport } from '@discordjs/voice';
 const require = createRequire(import.meta.url);
 const config = require('../config.json');
 import fs from 'node:fs';
@@ -33,7 +32,7 @@ const commandFiles = fs.readdirSync("dist/commands").filter((file: any) => file.
     //     { body: commands },
     // );
 
-    console.log('Successfully reloaded application (/) commands.');
+    console.log(`Successfully reloaded application (/) commands.`);
   } catch (error) {
     console.error(error);
   }
