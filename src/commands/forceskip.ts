@@ -13,7 +13,7 @@ export const hide = false;
 export const perm = "";
 export const data = new SlashCommandBuilder()
     .setName("forceskip")
-    .setDescription("Skip la chanson en cours de lecture.")
+    .setDescription("Forcer le skip de la chanson en cours de lecture.")
     .addIntegerOption((builder: SlashCommandIntegerOption) => {
         return builder.setName("nombre")
             .setDescription("Nombre de chansons à skip.")
