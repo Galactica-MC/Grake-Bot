@@ -1,5 +1,4 @@
 {
-	"compileOnSave": true,
 	"compilerOptions": {
 		// Type Checking
 		"strict": true,
@@ -15,18 +14,18 @@
 		"noUncheckedIndexedAccess": true,
 
 		// Modules
-		"module": "Node16",
-		"moduleResolution": "node16",
+		"module": "ES2020",
+		"moduleResolution": "node",
 		"resolveJsonModule": true,
 
 		// Emit
-		"declaration": false,
+		"declaration": true,
 		"importHelpers": true,
 		"inlineSources": true,
 		"newLine": "lf",
 		"noEmitHelpers": true,
 		"outDir": "dist",
-		"preserveConstEnums": false,
+		"preserveConstEnums": true,
 		"removeComments": false,
 		"sourceMap": true,
 		"esModuleInterop": true,
@@ -35,9 +34,11 @@
 		// Language and Environment
 		"emitDecoratorMetadata": true,
 		"experimentalDecorators": true,
-		"lib": ["ESNext"],
 		"target": "ES2021",
-		"useDefineForClassFields": true
+		"useDefineForClassFields": true,
+
+		// Completeness
+		"skipLibCheck": true
 	},
 	"include": ["src/**/*.ts"]
 }

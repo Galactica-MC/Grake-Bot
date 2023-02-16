@@ -246,14 +246,14 @@ export class Queue {
     public audioPlayer: AudioPlayer;
     public skipVotes: Snowflake[];
     public tracks: Array<Track>;
-    public lastTrack?: Track;
-    public duration?: number | null;
+    public lastTrack: Track | undefined;
+    public duration: number | null | undefined;
     public loop: boolean;
     public loopSong: boolean;
-    public playingMessage?: Message;
-    public playingMessageCollector?: ReactionCollector;
-    public voiceChannel?: VoiceChannel | StageChannel;
-    public textChannel?: TextChannel;
+    public playingMessage: Message | undefined;
+    public playingMessageCollector: ReactionCollector | undefined;
+    public voiceChannel: VoiceChannel | StageChannel | undefined;
+    public textChannel: TextChannel | undefined;
     public volume: number;
 
     public constructor(voiceConnection: VoiceConnection) {
@@ -582,12 +582,13 @@ export class Track implements TrackData {
                 return;
             }
 
-            if (stream && stream.stream)
+            if (stream && stream.stream) {
                 resolve(createAudioResource(stream.stream, {
                     inputType: stream.type,
                     metadata: this,
                     inlineVolume: inlineVolume
                 }));
+            }
         });
     }
 
