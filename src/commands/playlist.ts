@@ -29,14 +29,14 @@ export async function execute(interaction: CommandInteraction): Promise<any> {
     if (!interaction.isChatInputCommand()) return;
 
     try {
-        if (!interaction.channel || interaction.channel.type === ChannelType.DM || !interaction.guild || !interaction.member) {
+        if (!interaction.channel || interaction.channel.type !== ChannelType.GuildText || !interaction.guild || !interaction.member) {
             return interaction.reply({
                 embeds: [newEmbed("error", interaction.user, "Vous n'avez pas l'autorisation d'exécuter cette commande ici !")],
                 ephemeral: false
             });
         }
 
-        if (interaction.channel instanceof TextChannel && !interaction.channel?.permissionsFor(interaction.guild.members.me!).has([PermissionFlagsBits.ManageMessages, PermissionFlagsBits.AddReactions]))
+        if (!interaction.channel.permissionsFor(interaction.guild.members.me!).has([PermissionFlagsBits.ManageMessages, PermissionFlagsBits.AddReactions]))
             return interaction.reply({ embeds: [newEmbed("error", interaction.user, "Permissions insuffisantes !", "Il me manque l'autorisation d'ajouter des réactions dans ce salon.")] });
 
         let query = (interaction.options.getString("playlist") ?? interaction.options.getString("chanson"))!;
