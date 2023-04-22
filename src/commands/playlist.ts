@@ -53,14 +53,19 @@ export async function execute(interaction: CommandInteraction): Promise<any> {
         let queue = queues.get(interaction.guildId!);
         if (!queue && interaction.guild.members.me) {
             const channel: VoiceChannel | StageChannel = (interaction.member as GuildMember).voice.channel!;
+            
             if (!channel.permissionsFor(interaction.guild.members.me).has(PermissionFlagsBits.Connect && PermissionFlagsBits.Speak))
                 return interaction.editReply({ embeds: [newEmbed("error", interaction.user, "Les permissions de ce salon vocal sont insuffisantes !")] });
-            if (channel.type !== ChannelType.GuildVoice && channel.type !== ChannelType.GuildStageVoice) return;
+            
+                if (channel.type !== ChannelType.GuildVoice && channel.type !== ChannelType.GuildStageVoice) return;
+            
             queue = new Queue(joinVoiceChannel({
                 channelId: channel.id,
                 guildId: channel.guildId,
                 adapterCreator: channel.guild.voiceAdapterCreator,
+            
             }));
+
             queue.voiceChannel = channel;
             queue.textChannel = interaction.channel as TextChannel;
             queue.voiceConnection.on("error", console.warn);
@@ -131,12 +136,14 @@ export async function execute(interaction: CommandInteraction): Promise<any> {
                     { name: "Nombre de chansons utilisées:", value: "`" + playlist.tracks.length + "`" },
                     { name: "Durée:", value: "`" + (playlist.duration === null ? "Indéfini / ◉ En direct" : msToTime(playlist.duration)) + "`", inline: true },
                 );
+            
             if (queue.audioPlayer.state.status !== AudioPlayerStatus.Idle && queue.audioPlayer.state.resource) {
                 embed = embed.addFields(
                     { name: "Temps avant lecture:", value: "`" + (duration === null ? "Indéfini / ◉ En direct" : msToTime(duration)) + "`", inline: true },
                     { name: "Positions:", value: "`" + (queue.audioPlayer.state.resource ? queue.tracks.length + 1 : 0) + (playlist.tracks.length > 1 ? ("-" + (queue.audioPlayer.state.resource ? queue.tracks.length + playlist.tracks.length : queue.tracks.length + playlist.tracks.length - 1)) : "") + "`", inline: true }
                 );
             }
+
             await interaction.editReply({
                 embeds: [embed],
             });

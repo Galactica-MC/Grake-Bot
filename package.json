@@ -2,7 +2,7 @@
   "name": "grake-bot",
   "version": "0.2.0-dev",
   "engines": {
-    "node": ">=18.7.x"
+    "node": ">=18.16.x"
   },
   "type": "module",
   "exports": [
@@ -19,34 +19,34 @@
     "build": "tsc --project tsconfig.json"
   },
   "dependencies": {
-    "@discordjs/opus": "^0.9.0",
-    "@discordjs/voice": "^0.14.0",
-    "array-move": "^4.0.0",
-    "discord.js": "^14.7.1",
-    "genius-lyrics": "^4.4.3",
-    "leo-profanity": "^1.7.0",
-    "play-dl": "^1.9.6",
-    "pm2": "^5.2.2",
-    "soundcloud-downloader": "^1.0.0",
-    "spotify-uri": "^3.0.3",
-    "string-progressbar": "^1.0.4",
-    "ytdl-core": "^4.11.2",
-    "ytsr": "^3.8.0",
-    "ytpl": "^2.3.0"
+    "@discordjs/opus": "0.9.0",
+    "@discordjs/voice": "0.16.0",
+    "array-move": "4.0.0",
+    "discord.js": "14.9.0",
+    "genius-lyrics": "4.4.3",
+    "leo-profanity": "1.7.0",
+    "play-dl": "1.9.6",
+    "pm2": "5.3.0",
+    "soundcloud-downloader": "1.0.0",
+    "spotify-uri": "3.0.3",
+    "string-progressbar": "1.0.4",
+    "ytdl-core": "4.11.4",
+    "ytsr": "3.8.2",
+    "ytpl": "2.3.0"
   },
   "devDependencies": {
-    "@types/node": "^18.13.0",
-    "@typescript-eslint/eslint-plugin": "^5.52.0",
-    "@typescript-eslint/parser": "^5.52.0",
-    "eslint": "^8.34.0",
-    "tsconfig-paths": "^4.1.2",
-    "typescript": "4.9.5"
+    "@types/node": "18.15.13",
+    "@typescript-eslint/eslint-plugin": "5.59.0",
+    "@typescript-eslint/parser": "5.59.0",
+    "eslint": "8.39.0",
+    "tsconfig-paths": "4.2.0",
+    "typescript": "5.0.4"
   },
   "optionalDependencies": {
-    "libsodium-wrappers": "^0.7.11",
-    "sodium-native": "^4.0.1"
+    "libsodium-wrappers": "0.7.11",
+    "sodium-native": "4.0.1"
   },
   "overrides": {
-    "discord-api-types": "^0.37.34"
+    "discord-api-types": "0.37.39"
   }
 }

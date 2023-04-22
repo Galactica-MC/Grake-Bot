@@ -58,14 +58,18 @@ export async function execute(interaction: CommandInteraction): Promise<any> {
         let queue = queues.get(interaction.guildId!);
         if (!queue && interaction.guild.members.me) {
             const channel: VoiceChannel | StageChannel = (interaction.member as GuildMember).voice.channel!;
+            
             if (!channel.permissionsFor(interaction.guild.members.me).has(PermissionFlagsBits.Connect && PermissionFlagsBits.Speak))
                 return await interaction.editReply({ embeds: [newEmbed("error", interaction.user, "Les permissions de ce salon vocal sont insuffisantes !")] });
+            
             if (channel.type !== ChannelType.GuildVoice && channel.type !== ChannelType.GuildStageVoice) return;
+            
             queue = new Queue(joinVoiceChannel({
                 channelId: channel.id,
                 guildId: channel.guildId,
                 adapterCreator: channel.guild.voiceAdapterCreator,
             }));
+
             queue.voiceChannel = channel;
             queue.textChannel = interaction.channel as TextChannel;
             queue.voiceConnection.on("error", console.warn);
@@ -139,6 +143,7 @@ export async function execute(interaction: CommandInteraction): Promise<any> {
                     { name: "Position:", value: "`" + (queue.audioPlayer.state.resource ? queue.tracks.length + 1 : 0) + "`", inline: true }
                 );
             }
+
             await interaction.editReply({
                 embeds: [embed],
             });
