@@ -7,7 +7,7 @@ import { AudioPlayer, AudioPlayerState, AudioPlayerStatus, AudioResource, create
 import { deletedMessages, msToTime, newEmbed } from "../index.js";
 import ytsr from "ytsr";
 import play, { SoundCloudTrack } from "play-dl";
-import ytdl from "ytdl-core";
+import ytdl from "@distube/ytdl-core";
 import ytpl from "ytpl";
 import { createRequire } from "node:module";
 // import playdl from 'play-dl';
