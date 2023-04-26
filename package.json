@@ -30,9 +30,9 @@
     "soundcloud-downloader": "1.0.0",
     "spotify-uri": "3.0.3",
     "string-progressbar": "1.0.4",
-    "ytdl-core": "4.11.4",
-    "ytsr": "3.8.2",
-    "ytpl": "2.3.0"
+    "ytdl-core": "^4.11.4",
+    "ytpl": "2.3.0",
+    "ytsr": "3.8.2"
   },
   "devDependencies": {
     "@types/node": "18.15.13",
