@@ -28,7 +28,7 @@ export async function execute(interaction: CommandInteraction): Promise<any> {
     if (!interaction.isChatInputCommand()) return;
 
     try {
-        if (!interaction.channel || interaction.channel.type !== ChannelType.GuildText || !interaction.guild || !interaction.member) {
+        if (!interaction.channel || interaction.channel.type !== ChannelType.GuildText || !interaction.guild || !interaction.guildId || !interaction.member) {
             return interaction.reply({
                 embeds: [newEmbed("error", interaction.user, "Vous n'avez pas l'autorisation d'exécuter cette commande ici !")],
                 ephemeral: false
@@ -52,29 +52,45 @@ export async function execute(interaction: CommandInteraction): Promise<any> {
             return commands.get("playlist")?.execute(interaction);
         }
 
-        if (!(interaction.member as GuildMember).voice.channel)
-            return await interaction.reply({ embeds: [newEmbed("error", interaction.user, "Vous devez d'abord rejoindre un salon vocal !")] });
-
         const botMember = interaction.guild.members.me;
         let queue = queues.get(interaction.guildId!);
 
         if (botMember) {
-            const channel: VoiceChannel | StageChannel = (interaction.member as GuildMember).voice.channel!;
-            
-            if (!channel.permissionsFor(botMember).has(PermissionFlagsBits.Connect && PermissionFlagsBits.Speak))
-                return await interaction.reply({ embeds: [newEmbed("error", interaction.user, "Les permissions de ce salon vocal sont insuffisantes !")] });
-            
+            const channel: VoiceChannel | StageChannel | null = (interaction.member as GuildMember).voice.channel;
+
+            if (!channel)
+                return await interaction.reply({ embeds: [newEmbed("error", interaction.user, "Vous devez d'abord rejoindre un salon vocal !")] });
+
+                if (queue && botMember.voice.channelId !== null && botMember.voice.channelId !== channel.id)
+                return await interaction.reply({ embeds: [newEmbed("error", interaction.user, "Vous devez être dans le même salon vocal que moi !")] });
+
             if (channel.type !== ChannelType.GuildVoice && channel.type !== ChannelType.GuildStageVoice)
                 return await interaction.reply({ embeds: [newEmbed("error", interaction.user, "Ce salon vocal n'est pas compatible !")] });
             
-            queue = new Queue(joinVoiceChannel({
-                channelId: channel.id,
-                guildId: channel.guildId,
-                adapterCreator: channel.guild.voiceAdapterCreator,
-            }));
+            if (!channel.permissionsFor(botMember).has(PermissionFlagsBits.Connect && PermissionFlagsBits.Speak))
+                return await interaction.reply({ embeds: [newEmbed("error", interaction.user, "Les permissions de ce salon vocal sont insuffisantes !")] });
+
+            if (!queue) {
+                queue = new Queue(joinVoiceChannel({
+                    channelId: channel.id,
+                    guildId: channel.guildId,
+                    adapterCreator: channel.guild.voiceAdapterCreator,
+                }));
+
+                queue.textChannel = interaction.channel as TextChannel;
+
+                console.log("No queue " + interaction.guildId);
+            } else if (botMember.voice.channelId == null) {
+                queue.voiceConnection = joinVoiceChannel({
+                    channelId: channel.id,
+                    guildId: channel.guildId,
+                    adapterCreator: channel.guild.voiceAdapterCreator,
+                });
+
+                console.log("Queue but not connected " + interaction.guildId);
+            }
 
             queue.voiceChannel = channel;
-            queue.textChannel = interaction.channel as TextChannel;
             queue.voiceConnection.on("error", console.warn);
             queues.set(interaction.guildId!, queue);
 
