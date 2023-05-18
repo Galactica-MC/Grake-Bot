@@ -2,10 +2,12 @@
 // search command
 //
 
-import { CommandInteraction, Message, ChannelType, EmbedBuilder, ButtonBuilder, ButtonStyle, ActionRowBuilder } from "discord.js";
+import { CommandInteraction, Message, ChannelType, EmbedBuilder, ButtonBuilder, ButtonStyle, ActionRowBuilder, VoiceChannel, StageChannel, PermissionFlagsBits, TextChannel, GuildMember } from "discord.js";
 import { SlashCommandBuilder, SlashCommandStringOption } from "@discordjs/builders";
-import { newEmbed } from "../index.js";
+import config, { deletedMessages, msToTime, newEmbed } from "../index.js";
 import ytsr from "ytsr";
+import { Queue, Track, queues, sendPlayingMessage } from "../modules/music.js";
+import { AudioPlayerStatus, VoiceConnectionStatus, entersState, joinVoiceChannel } from "@discordjs/voice";
 
 export const category = "Musique";
 export const hide = false;
@@ -24,7 +26,7 @@ export async function execute(interaction: CommandInteraction): Promise<any> {
 
     try {
         if (!interaction.channel || interaction.channel.type === ChannelType.DM || !interaction.guild || !interaction.member) {
-            return interaction.reply({
+            return await interaction.reply({
                 embeds: [newEmbed("error", interaction.user, "Vous n'avez pas l'autorisation d'exécuter cette commande ici !")],
                 ephemeral: false
             });
@@ -36,8 +38,11 @@ export async function execute(interaction: CommandInteraction): Promise<any> {
 
         const filters1 = await ytsr.getFilters(query);
         const filter1 = filters1.get('Type')?.get('Video');
+
         // avoid cases when there are nothing on the search results.
-        if (!filter1?.url) return interaction.editReply({ embeds: [newEmbed("error", interaction.user, "Aucun résultat pour: `" + query + "` !")] });
+        if (!filter1?.url)
+            return await interaction.editReply({ embeds: [newEmbed("error", interaction.user, "Aucun résultat pour: `" + query + "` !")] });
+
         const results = await ytsr(filter1.url, { limit: 10 });
         let array = '';
         let embed = new EmbedBuilder();
@@ -68,94 +73,20 @@ export async function execute(interaction: CommandInteraction): Promise<any> {
         const filter = (i: any) => i.user.id === interaction.user.id;
         const collector = interaction.channel?.createMessageComponentCollector({ filter, time: 45000 })!;
 
-        // collector.on("collect", async button => {
-        //     if (!button.guild) return;
+        collector.on("collect", async button => {
+            if (!button.guild) return;
 
-        //     if (button.customId.startsWith("search_")) {
-        //         const songNumber = parseInt(button.customId.substring(button.customId.indexOf("_") + 1));
-        //         const song: any = results.items[songNumber - 1];
+            if (button.customId.startsWith("search_")) {
+                const songNumber = parseInt(button.customId.substring(button.customId.indexOf("_") + 1));
+                const song: any = results.items[songNumber - 1];
 
-        //         if (!(button.member as GuildMember).voice.channel) return await button.update({ embeds: [newEmbed("error", button.user, "Vous devez d'abord rejoindre un salon vocal !")], components: [] });
+                createQueue(song);
 
-        //         let queue = queues.get(button.guildId!);
-        //         if (!queue && button.guild.me) {
-        //             const channel: VoiceChannel | StageChannel = (button.member as GuildMember).voice.channel!;
-        //             if (!channel.permissionsFor(button.guild.me).has(Permissions.FLAGS.CONNECT && Permissions.FLAGS.SPEAK))
-        //                 return await button.update({ embeds: [newEmbed("error", button.user, "Les permissions de ce salon vocal sont insuffisantes !")], components: [] });
-        //             if (channel.type !== "GUILD_VOICE" && channel.type !== "GUILD_STAGE_VOICE") return;
-        //             queue = new Queue(joinVoiceChannel({
-        //                 channelId: channel.id,
-        //                 guildId: channel.guildId,
-        //                 // @ts-ignore
-        //                 adapterCreator: channel.guild.voiceAdapterCreator,
-        //             }));
-        //             queue.voiceChannel = channel;
-        //             queue.textChannel = button.channel as TextChannel;
-        //             queue.voiceConnection.on("error", console.warn);
-        //             queues.set(button.guildId!, queue);
-
-        //             await entersState(queue.voiceConnection, VoiceConnectionStatus.Ready, 20e3);
-
-        //             if (queue.voiceChannel?.type == "GUILD_STAGE_VOICE") await button.guild.me?.voice.setSuppressed(false);
-        //         }
-
-        //         if (!queue)
-        //             return await button.update({ embeds: [newEmbed("error", button.user, "Impossible de créer la file d'attente !")], components: [] });
-
-        //         // Attempt to create a Track from the user's video URL
-        //         const track = await Track.from(song.url, 'YouTube', button.member as GuildMember, {
-        //             async onStart() {
-        //                 if (queue && config.sendPlayingMessage && queue?.audioPlayer.state.status !== AudioPlayerStatus.Idle && !queue.playingMessage) {
-        //                     await sendPlayingMessage(queue, queue.audioPlayer.state.resource.metadata as Track, interaction.user);
-        //                 }
-        //             },
-        //             async onFinish() {
-        //                 if (queue && queue.textChannel && queue.playingMessage) {
-        //                     // boolean to check if the message was deleted using fecth with API errors ignored
-        //                     const isDeleted = await queue.textChannel.messages.fetch(queue.playingMessage.id).catch(() => null) === null;
-
-        //                     if (!isDeleted) {
-        //                         queue.playingMessage.reactions.removeAll().catch(console.error);
-        //                         let messageId = queue.playingMessage.id;
-        //                         queue.playingMessage = undefined;
-        //                         setTimeout(async () => {
-        //                             await queue?.textChannel?.messages.cache.get(messageId)?.delete().catch(console.error);
-        //                             deletedMessages.push(messageId);
-        //                         }, 2500);
-        //                     }
-        //                 }
-        //             },
-        //             async onError(error) {
-        //                 console.warn(error);
-        //                 return button.update({ embeds: [newEmbed("error", button.user, "Une erreur est survenue lors de la lecture !", error.message)], components: [] }).catch(console.warn);
-        //             },
-        //         });
-
-        //         // avoid cases when there are nothing on the search results.
-        //         if (!track) return button.update({ embeds: [newEmbed("error", button.user, "Aucun résultat pour: `" + song.name + "` !")], components: [] });
-
-        //         // Get the total length of the queue
-        //         let totalLength = 0;
-        //         queue.tracks.forEach((track: Track) => {
-        //             if (track.duration == 0) totalLength = -1;
-        //             if (track.duration !== -1) totalLength += track.duration;
-        //         });
-
-        //         // Reply a success message to the user and enqueue the track
-        //         let embed = newEmbed("custom", button.user, "Ajouté à la file d'attente ⏱", `[${track.title}](${track.url})`, track.thumbnail, "RANDOM")
-        //             .addField("Durée:", "`" + (track.duration === 0 ? "◉ En direct" : msToTime(track.duration)) + "`", true);
-        //         if (queue.audioPlayer.state.status !== AudioPlayerStatus.Idle && queue.audioPlayer.state.resource) {
-        //             let playingSongLength = (queue.audioPlayer.state.resource.metadata as Track).duration - queue.audioPlayer.state.resource.playbackDuration;
-        //             embed = embed.addField("Temps avant lecture:", "`" + ((totalLength == -1 || playingSongLength <= 0) ? "Indéfini / ◉ En direct" : msToTime(totalLength + playingSongLength)) + "`", true)
-        //                 .addField("Position:", "`" + (queue.audioPlayer.state.resource ? queue.tracks.length + 1 : 0) + "`", true);
-        //         }
-        //         await button.update({
-        //             embeds: [embed],
-        //             components: []
-        //         });
-        //         return queue.enqueue(track);
-        //     }
-        // });
+                await button.update({
+                    components: []
+                });
+            }
+        });
 
         collector.on("end", async () => {
             const reply = await interaction.fetchReply() as Message;
@@ -164,5 +95,126 @@ export async function execute(interaction: CommandInteraction): Promise<any> {
                 interaction.editReply({ components: [] })
             }
         });
+
+
+    async function createQueue(song: any) {
+        const botMember = interaction.guild!.members.me;
+        let queue = queues.get(interaction.guildId!);
+
+        if (botMember) {
+            const channel: VoiceChannel | StageChannel | null = (interaction.member as GuildMember).voice.channel;
+
+            if (!channel)
+                return await interaction.reply({ embeds: [newEmbed("error", interaction.user, "Vous devez d'abord rejoindre un salon vocal !")] });
+
+                if (queue && botMember.voice.channelId !== null && botMember.voice.channelId !== channel.id)
+                return await interaction.reply({ embeds: [newEmbed("error", interaction.user, "Vous devez être dans le même salon vocal que moi !")] });
+
+            if (channel.type !== ChannelType.GuildVoice && channel.type !== ChannelType.GuildStageVoice)
+                return await interaction.reply({ embeds: [newEmbed("error", interaction.user, "Ce salon vocal n'est pas compatible !")] });
+            
+            if (!channel.permissionsFor(botMember).has(PermissionFlagsBits.Connect && PermissionFlagsBits.Speak))
+                return await interaction.reply({ embeds: [newEmbed("error", interaction.user, "Les permissions de ce salon vocal sont insuffisantes !")] });
+
+            if (!queue) {
+                queue = new Queue(joinVoiceChannel({
+                    channelId: channel.id,
+                    guildId: channel.guildId,
+                    adapterCreator: channel.guild.voiceAdapterCreator,
+                }));
+
+                queue.textChannel = interaction.channel as TextChannel;
+
+                console.log("No queue " + interaction.guildId);
+            } else if (botMember.voice.channelId == null) {
+                queue.voiceConnection = joinVoiceChannel({
+                    channelId: channel.id,
+                    guildId: channel.guildId,
+                    adapterCreator: channel.guild.voiceAdapterCreator,
+                });
+
+                console.log("Queue but not connected " + interaction.guildId);
+            }
+
+            queue.voiceChannel = channel;
+            queue.voiceConnection.on("error", console.warn);
+            queues.set(interaction.guildId!, queue);
+
+            await entersState(queue.voiceConnection, VoiceConnectionStatus.Ready, 20e3);
+
+            if (queue.voiceChannel.type == ChannelType.GuildStageVoice)
+                await botMember.voice.setSuppressed(false);
+        }
+
+        if (!queue || botMember?.voice.channelId == null)
+            return await interaction.reply({ embeds: [newEmbed("error", interaction.user, "Impossible de créer la file d'attente !")] });
+
+            try {
+                // Attempt to create a Track from the user's video URL
+                const track = await Track.from(song.url, undefined, interaction.member as GuildMember, {
+                    async onStart() {
+                        if (queue && config.sendPlayingMessage && queue?.audioPlayer.state.status !== AudioPlayerStatus.Idle && !queue.playingMessage) {
+                            await sendPlayingMessage(queue, queue.audioPlayer.state.resource.metadata as Track, interaction.user);
+                        }
+                    },
+                    async onFinish() {
+                        if (queue && queue.textChannel && queue.playingMessage) {
+                            // boolean to check if the message was deleted using fecth with API errors ignored
+                            const isDeleted = await queue.textChannel.messages.fetch(queue.playingMessage.id).catch(() => null) === null;
+    
+                            if (!isDeleted) {
+                                queue.playingMessage.reactions.removeAll().catch(console.error);
+                                let messageId = queue.playingMessage.id;
+                                queue.playingMessage = undefined;
+                                setTimeout(async () => {
+                                    if (queue && queue.textChannel) {
+                                        await queue.textChannel.messages.cache.get(messageId)?.delete().catch(console.error);
+                                        deletedMessages.push(messageId);
+                                    }
+                                }, 2500);
+                            }
+                        }
+                    },
+                    async onError(error) {
+                        console.warn(error);
+    
+                        if (queue && queue.textChannel) {
+                            if (interaction.isRepliable())
+                                interaction.followUp({ embeds: [newEmbed("error", interaction.user, "Une erreur est survenue lors de la lecture !", error.message)] });
+                            else
+                                queue.sendMessage({ embeds: [newEmbed("error", undefined, "Une erreur est survenue lors de la lecture !", error.message)] });
+                        }
+                    },
+                });
+    
+                // avoid cases when there are nothing on the search results.
+                if (!track)
+                    return interaction.editReply({ embeds: [newEmbed("error", interaction.user, "Impossible de récupérer la chanson !")] });
+    
+                // Get the duration of the queue
+                const duration = queue.getDuration(true);
+    
+                // Reply a success message to the user and enqueue the track
+                let embed = newEmbed("custom", interaction.user, "Ajouté à la file d'attente ⏱", `[${track.title}](${track.url})`, track.thumbnail, "Random")
+                    .addFields({ name: "Durée:", value: "`" + (track.duration === null ? "◉ En direct" : msToTime(track.duration)) + "`", inline: true });
+                    
+                if (queue.audioPlayer.state.status !== AudioPlayerStatus.Idle && queue.audioPlayer.state.resource) {
+                    embed = embed.addFields(
+                        { name: "Temps avant lecture:", value: "`" + (duration === null ? "Indéfini / ◉ En direct" : msToTime(duration)) + "`", inline: true },
+                        { name: "Position:", value: "`" + (queue.audioPlayer.state.resource ? queue.tracks.length + 1 : 0) + "`", inline: true }
+                    );
+                }
+    
+                await interaction.editReply({
+                    embeds: [embed],
+                });
+    
+                return queue.enqueue(track);
+            } catch (error: any) {
+                console.warn(error);
+    
+                return interaction.followUp({ embeds: [newEmbed("error", interaction.user, "Une erreur est survenue lors de l'exécution !", error.message)] });
+            }
+        }
     } catch (error) { console.error(error); }
 }
