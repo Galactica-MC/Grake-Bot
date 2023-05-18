@@ -50,14 +50,17 @@ export async function execute(interaction: CommandInteraction): Promise<any> {
         if (!(interaction.member as GuildMember).voice.channel)
             return interaction.reply({ embeds: [newEmbed("error", interaction.user, "Vous devez d'abord rejoindre un salon vocal !")] });
 
+        const botMember = interaction.guild.members.me;
         let queue = queues.get(interaction.guildId!);
-        if (!queue && interaction.guild.members.me) {
+
+        if (botMember) {
             const channel: VoiceChannel | StageChannel = (interaction.member as GuildMember).voice.channel!;
             
-            if (!channel.permissionsFor(interaction.guild.members.me).has(PermissionFlagsBits.Connect && PermissionFlagsBits.Speak))
+            if (!channel.permissionsFor(botMember).has(PermissionFlagsBits.Connect && PermissionFlagsBits.Speak))
                 return interaction.editReply({ embeds: [newEmbed("error", interaction.user, "Les permissions de ce salon vocal sont insuffisantes !")] });
             
-            if (channel.type !== ChannelType.GuildVoice && channel.type !== ChannelType.GuildStageVoice) return;
+            if (channel.type !== ChannelType.GuildVoice && channel.type !== ChannelType.GuildStageVoice)
+                return await interaction.reply({ embeds: [newEmbed("error", interaction.user, "Ce salon vocal n'est pas compatible !")] });
             
             queue = new Queue(joinVoiceChannel({
                 channelId: channel.id,
@@ -74,11 +77,11 @@ export async function execute(interaction: CommandInteraction): Promise<any> {
             await entersState(queue.voiceConnection, VoiceConnectionStatus.Ready, 20e3);
 
             if (queue.voiceChannel?.type == ChannelType.GuildStageVoice)
-                await interaction.guild.members.me.voice.setSuppressed(false);
+                await botMember.voice.setSuppressed(false);
         }
 
-        if (!queue || !interaction.guild.members.me?.voice.channelId)
-            return interaction.reply({ embeds: [newEmbed("error", interaction.user, "Impossible de créer la file d'attente !")] });
+        if (!queue || botMember?.voice.channelId == null)
+            return await interaction.reply({ embeds: [newEmbed("error", interaction.user, "Impossible de créer la file d'attente !")] });
 
         await interaction.reply({
             embeds: [newEmbed("custom", interaction.user, "Recherche en cours pour `" + query + "` 🔎")],
