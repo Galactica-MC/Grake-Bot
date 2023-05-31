@@ -12,7 +12,7 @@ export const data = new SlashCommandBuilder()
     .setName("skipto")
     .setDescription("Skip toutes les chansons jusqu'à celle souhaitée.")
     .addIntegerOption((builder: SlashCommandIntegerOption) => {
-        return builder.setName("nombre")
+        return builder.setName("numéro")
             .setDescription("Numéro de la chanson souhaitée.")
             .setRequired(true);
     });

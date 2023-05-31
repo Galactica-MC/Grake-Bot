@@ -166,15 +166,6 @@ function createReactionCollector(queue: Queue, track: Track, textChannel: TextCh
                     textChannel.send({ embeds: [newEmbed("info", user, member.displayName + " a " + (queue.loopSong ? "activé" : "désactivé") + " la lecture en boucle 🔂")] });
                 break;
             }
-
-            case "⏹": {
-                if (!canModifyQueue(member)) return;
-                if (queue.voiceChannel.members.size >= 3)
-                    textChannel.send({ embeds: [newEmbed("info", user, member.displayName + " a arrêté la lecture ⏹")] });
-                
-                queue.stop();
-                break;
-            }
         }
     });
 
@@ -210,7 +201,6 @@ export async function sendPlayingMessage(queue: Queue, track: Track, user: User)
         createReactionCollector(queue, track, queue.textChannel);
 
         if (queue.playingMessage) await queue.playingMessage.react("⏯").catch(() => null);
-        if (queue.playingMessage) await queue.playingMessage.react("⏹").catch(() => null);
         if (queue.playingMessage) await queue.playingMessage.react("⏭").catch(() => null);
         if (queue.playingMessage) await queue.playingMessage.react("🔇").catch(() => null);
         if (queue.playingMessage) await queue.playingMessage.react("🔉").catch(() => null);
