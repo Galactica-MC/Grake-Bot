@@ -23,7 +23,7 @@
     "@discordjs/voice": "0.16.0",
     "@distube/ytdl-core": "^4.11.9",
     "array-move": "4.0.0",
-    "discord.js": "14.9.0",
+    "discord.js": "14.13.0",
     "genius-lyrics": "4.4.3",
     "leo-profanity": "1.7.0",
     "play-dl": "1.9.6",
@@ -47,6 +47,6 @@
     "sodium-native": "4.0.1"
   },
   "overrides": {
-    "discord-api-types": "0.37.39"
+    "discord-api-types": "0.37.54"
   }
 }
