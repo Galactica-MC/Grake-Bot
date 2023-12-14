@@ -91,7 +91,7 @@ export async function execute(interaction: CommandInteraction): Promise<any> {
 
             await entersState(queue.voiceConnection, VoiceConnectionStatus.Ready, 20e3);
 
-            if (queue.voiceChannel.type == ChannelType.GuildStageVoice)
+            if (queue.voiceChannel.type == ChannelType.GuildStageVoice && botMember.voice.suppress)
                 await botMember.voice.setSuppressed(false);
         }
 
