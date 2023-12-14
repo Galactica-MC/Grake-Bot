@@ -6,7 +6,7 @@ import { ChannelType, GuildMember, Message, BaseMessageOptions, MessagePayload, 
 import { AudioPlayer, AudioPlayerState, AudioPlayerStatus, AudioResource, createAudioPlayer, createAudioResource, entersState, VoiceConnection, VoiceConnectionDisconnectReason, VoiceConnectionState, VoiceConnectionStatus } from "@discordjs/voice";
 import { deletedMessages, msToTime, newEmbed } from "../index.js";
 import ytsr from "ytsr";
-import play, { SoundCloudTrack } from "play-dl";
+import play, { SoundCloudTrack, SpotifyPlaylist } from "play-dl";
 import ytdl from "@distube/ytdl-core";
 import ytpl from "ytpl";
 import { createRequire } from "node:module";
@@ -616,15 +616,21 @@ export class Track implements TrackData {
                 type = 'SoundCloud';
                 url = query;
             } else if (query.startsWith('https://open.spotify.com/') || query.startsWith('https://spotify.com')) {
-                // const trackInfo = await spotifyUrlInfo.getData(query);
-                // const filters1 = await ytsr.getFilters(`${trackInfo.name} ${trackInfo.artists ? " - " + trackInfo.artists[0].name : ""}`);
-                // const filter1 = filters1.get('Type')?.get('Video');
-                // if (!filter1?.url) return null;
-                // const results = await ytsr(filter1.url, { limit: 1 });
-                // const result: any = results.items[0];
-                type = 'Unknown';
-                // info.url = result.url;
-                url = query;
+                const { parse, formatPlayURL } = require('spotify-uri')
+                const fetch = require('isomorphic-unfetch')
+                const { getData } = require('spotify-url-info')(fetch)
+
+                const parsed = parse('http://open.spotify.com/track/1pKYYY0dkg23sQQXi0Q5zN')
+
+                const trackInfo = await getData(formatPlayURL(parsed));
+
+                const filters1 = await ytsr.getFilters(`${trackInfo.name} ${trackInfo.artists ? " - " + trackInfo.artists[0].name : ""}`);
+                const filter1 = filters1.get('Type')?.get('Video');
+                if (!filter1?.url) return null;
+                const results = await ytsr(filter1.url, { limit: 1 });
+                const result: any = results.items[0];
+                type = 'YouTube';
+                url = result.url;
             } else if (isValidHttpUrl(query)) {
                 // TODO: others url types handling
                 type = 'Unknown';
@@ -844,32 +850,32 @@ export class Playlist implements PlaylistData {
             }
 
             case 'Spotify': {
-                // let spot = await playdl.spotify(url);
-                // if (spot.type === 'playlist') {
-                //     spot = spot as playdl.SpotifyPlaylist;
-                // } else {
-                //     return null; // Subject to issues
-                // }
-                // url = spot.url;
-                // const playlistTracks = await spot.all_tracks();
-                // const playlistLimitedTracks = playlistTracks.slice(0, limit);
-                // for (const spotifyTrack of playlistLimitedTracks) {
-                //     const track = await Track.from(`${spotifyTrack.name} - ${spotifyTrack.artists[0]?.name || ""}`, undefined, requester, methods);
-                //     if (!track) continue;
+                let spot = await play.spotify(url);
+                if (spot.type === 'playlist') {
+                    spot = spot as SpotifyPlaylist;
+                } else {
+                    return null; // Subject to issues
+                }
+                url = spot.url;
+                const playlistTracks = await spot.all_tracks();
+                const playlistLimitedTracks = playlistTracks.slice(0, limit);
+                for (const spotifyTrack of playlistLimitedTracks) {
+                    const track = await Track.from(`${spotifyTrack.name} - ${spotifyTrack.artists[0]?.name || ""}`, "YouTube", requester, methods);
+                    if (!track) continue;
                     
-                //     if (track.duration == null) {
-                //        duration = null;
-                //     } else if (duration !== null) {
-                //        duration += track.duration;
-                //      }
-                //     tracks.push(track);
-                // }
-                // if (tracks.length === 0) {
-                //     return null; // Subject to issues
-                // }
+                    if (track.duration == null) {
+                       duration = null;
+                    } else if (duration !== null) {
+                       duration += track.duration;
+                     }
+                    tracks.push(track);
+                }
+                if (tracks.length === 0) {
+                    return null; // Subject to issues
+                }
 
-                // title = "Playlist Spotify - " + (spot.name || tracks[0]!.title);
-                // thumbnail = spot.thumbnail.url || tracks[0]!.thumbnail;
+                title = "Playlist Spotify convertie - " + (spot.name || tracks[0]!.title);
+                thumbnail = spot.thumbnail.url || tracks[0]!.thumbnail;
                 break;
             }
         }

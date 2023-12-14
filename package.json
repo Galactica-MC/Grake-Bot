@@ -20,33 +20,34 @@
   },
   "dependencies": {
     "@discordjs/opus": "0.9.0",
-    "@discordjs/voice": "0.16.0",
-    "@distube/ytdl-core": "^4.11.9",
+    "@discordjs/voice": "0.16.1",
+    "@distube/ytdl-core": "^4.13.3",
     "array-move": "4.0.0",
-    "discord.js": "14.13.0",
-    "genius-lyrics": "4.4.3",
+    "discord.js": "14.14.1",
+    "genius-lyrics": "4.4.6",
     "leo-profanity": "1.7.0",
-    "play-dl": "1.9.6",
-    "pm2": "5.3.0",
+    "play-dl": "1.9.7",
+    "pm2": "^5.3.0",
     "soundcloud-downloader": "1.0.0",
-    "spotify-uri": "3.0.3",
+    "spotify-uri": "4.0.0",
+    "spotify-url-info": "^3.2.6",
     "string-progressbar": "1.0.4",
     "ytpl": "2.3.0",
-    "ytsr": "3.8.2"
+    "ytsr": "3.8.4"
   },
   "devDependencies": {
-    "@types/node": "18.15.13",
-    "@typescript-eslint/eslint-plugin": "5.59.0",
-    "@typescript-eslint/parser": "5.59.0",
-    "eslint": "8.39.0",
+    "@types/node": "20.10.4",
+    "@typescript-eslint/eslint-plugin": "6.14.0",
+    "@typescript-eslint/parser": "6.14.0",
+    "eslint": "8.55.0",
     "tsconfig-paths": "4.2.0",
-    "typescript": "5.0.4"
+    "typescript": "5.3.3"
   },
   "optionalDependencies": {
-    "libsodium-wrappers": "0.7.11",
-    "sodium-native": "4.0.1"
+    "libsodium-wrappers": "0.7.13",
+    "sodium-native": "4.0.4"
   },
   "overrides": {
-    "discord-api-types": "0.37.54"
+    "discord-api-types": "0.37.66"
   }
 }
