@@ -8,9 +8,6 @@ import { joinVoiceChannel, entersState, VoiceConnectionStatus, AudioPlayerStatus
 import config, { newEmbed, msToTime, deletedMessages } from "../index.js";
 import { Queue, queues, sendPlayingMessage, Track } from "../modules/music.js";
 import { commands } from "../modules/commands.js";
-import { createRequire } from "node:module";
-const require = createRequire(import.meta.url);
-const scdl = require("soundcloud-downloader").default;
 
 export const category = "Musique";
 export const hide = false;
@@ -46,8 +43,8 @@ export async function execute(interaction: CommandInteraction): Promise<any> {
 
         if (YouTubePlaylistRegex.test(query)) {
             return commands.get("playlist")?.execute(interaction);
-        } else if (scdl.isPlaylistURL(query)) {
-            return commands.get("playlist")?.execute(interaction);
+        // } else if (scdl.isPlaylistURL(query)) {
+        //     return commands.get("playlist")?.execute(interaction);
         } else if (SpotifyPlaylistRegex.test(query)) {
             return commands.get("playlist")?.execute(interaction);
         }

@@ -9,10 +9,6 @@ import ytsr from "ytsr";
 import play, { SoundCloudTrack, SpotifyPlaylist } from "play-dl";
 import ytdl from "@distube/ytdl-core";
 import ytpl from "ytpl";
-import { createRequire } from "node:module";
- 
-const require = createRequire(import.meta.url);
-const scdl = require("soundcloud-downloader").default;
 
 export const queues = new Map<Snowflake, Queue>();
 
@@ -612,9 +608,9 @@ export class Track implements TrackData {
             } else if (query.startsWith('https://music.youtube.com/')) {
                 type = 'YouTube';
                 url = query;
-            } else if (scdl.isValidUrl(query)) {
-                type = 'SoundCloud';
-                url = query;
+            // } else if (scdl.isValidUrl(query)) {
+            //     type = 'SoundCloud';
+            //     url = query;
             } else if (query.startsWith('https://open.spotify.com/') || query.startsWith('https://spotify.com')) {
                 const { parse, formatPlayURL } = require('spotify-uri')
                 const fetch = require('isomorphic-unfetch')
@@ -658,14 +654,14 @@ export class Track implements TrackData {
                 thumbnail = trackInfo.videoDetails.thumbnails[0] ? trackInfo.videoDetails.thumbnails[0].url : "";
                 break;
             }
-            case 'SoundCloud': {
-                const trackInfo = await scdl.getInfo(url);
-                url = trackInfo.permalink_url;
-                title = trackInfo.title;
-                duration = trackInfo.duration;
-                thumbnail = trackInfo.artwork_url;
-                break;
-            }
+            // case 'SoundCloud': {
+            //     const trackInfo = await scdl.getInfo(url);
+            //     url = trackInfo.permalink_url;
+            //     title = trackInfo.title;
+            //     duration = trackInfo.duration;
+            //     thumbnail = trackInfo.artwork_url;
+            //     break;
+            // }
         }
 
         // The methods are wrapped so that we can ensure that they are only called once.
@@ -771,9 +767,9 @@ export class Playlist implements PlaylistData {
             if (YouTubePlaylistRegex.test(query)) {
                 type = 'YouTube';
                 url = query;
-            } else if (scdl.isPlaylistURL(query)) {
-                type = 'SoundCloud';
-                url = query;
+            // } else if (scdl.isPlaylistURL(query)) {
+            //     type = 'SoundCloud';
+            //     url = query;
             } else if (SpotifyPlaylistRegex.test(query)) {
                 type = 'Spotify';
                 url = query;
@@ -822,32 +818,32 @@ export class Playlist implements PlaylistData {
                 break;
             }
 
-            case 'SoundCloud': {
-                // TODO: requester.client.config.optional_soundcloud_client_id
-                const playlist = await scdl.getSetInfo(url);
-                url = playlist.permalink_url;
-                const playlistLimitedTracks = playlist.tracks.slice(0, limit);
-                for (const trackInfo of playlistLimitedTracks) {
-                    const track = await Track.from(trackInfo.permalink_url, 'SoundCloud', requester, methods);
-                    if (!track)
-                        continue;
+            // case 'SoundCloud': {
+            //     // TODO: requester.client.config.optional_soundcloud_client_id
+            //     const playlist = await scdl.getSetInfo(url);
+            //     url = playlist.permalink_url;
+            //     const playlistLimitedTracks = playlist.tracks.slice(0, limit);
+            //     for (const trackInfo of playlistLimitedTracks) {
+            //         const track = await Track.from(trackInfo.permalink_url, 'SoundCloud', requester, methods);
+            //         if (!track)
+            //             continue;
 
-                    if (track.duration == null) {
-                        duration = null;
-                    } else if (duration !== null) {
-                        duration += track.duration;
-                    }
+            //         if (track.duration == null) {
+            //             duration = null;
+            //         } else if (duration !== null) {
+            //             duration += track.duration;
+            //         }
 
-                    tracks.push(track);
-                }
-                if (tracks.length === 0) {
-                    return null; // Subject to issues
-                }
+            //         tracks.push(track);
+            //     }
+            //     if (tracks.length === 0) {
+            //         return null; // Subject to issues
+            //     }
 
-                title = "Playlist SoundCloud - " + (playlist.label_name || tracks[0]!.title)
-                thumbnail = playlist.artwork_url || tracks[0]!.thumbnail;
-                break;
-            }
+            //     title = "Playlist SoundCloud - " + (playlist.label_name || tracks[0]!.title)
+            //     thumbnail = playlist.artwork_url || tracks[0]!.thumbnail;
+            //     break;
+            // }
 
             case 'Spotify': {
                 let spot = await play.spotify(url);
