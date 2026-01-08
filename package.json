@@ -23,7 +23,7 @@
     "@discordjs/voice": "0.16.1",
     "@distube/ytdl-core": "^4.15.8",
     "array-move": "4.0.0",
-    "discord.js": "14.14.1",
+    "discord.js": "14.25.1",
     "genius-lyrics": "4.4.6",
     "leo-profanity": "1.7.0",
     "play-dl": "^1.9.7",
